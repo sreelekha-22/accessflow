@@ -75,9 +75,9 @@ Do not add a library, service, microservice, cache, queue, or cloud component so
 
 ## 6. Architecture and technology choices
 
-The initial application baseline is Java 21, Spring Boot 4.2.0, Maven, Spring MVC, and a modular monolith. These are now configured in the repository build files. The current code is only an application skeleton plus a health endpoint; the access-request workflow is not yet implemented.
+The initial application baseline is Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, OAuth2 Resource Server, and a modular monolith. Local development uses short-lived JWTs issued after local in-memory user authentication. Local account passwords and the HMAC signing secret must be supplied through environment variables and must never be committed. Production identity is intended to use the organization's Microsoft Entra ID tenant; the API validates Entra-issued access tokens and maps explicitly assigned app roles to application authorities. Do not build a separate production password store unless the user explicitly changes this decision.
 
-PostgreSQL is the intended persistence choice but has not yet been added. Kafka, Redis, AWS services, and separate deployable services remain deferred until concrete use cases justify them. Prefer the simplest architecture that satisfies confirmed requirements. Do not split services prematurely.
+The Entra profile is prepared at the resource-server configuration level, but tenant registration, frontend MSAL integration, and actual Entra role-claim mapping still require organization-specific configuration. The current code is not yet build/test verified. PostgreSQL is the intended persistence choice but has not yet been added. Kafka, Redis, AWS services, and separate deployable services remain deferred until concrete use cases justify them. Prefer the simplest architecture that satisfies confirmed requirements. Do not split services prematurely.
 
 ## 7. Implementation workflow
 
