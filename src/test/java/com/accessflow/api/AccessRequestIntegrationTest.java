@@ -17,6 +17,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.accessflow.requests.AccessRequestRepository;
+
 @SpringBootTest(properties = {
         "spring.profiles.active=local",
         "accessflow.security.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
@@ -147,13 +149,13 @@ class AccessRequestIntegrationTest {
         return extractJsonString(result.getResponse().getContentAsString(), "accessToken");
     }
     private String extractJsonString(String json, String field) {
-        String marker = "\\\"" + field + "\\\":\\\"";
+        String marker = "\"" + field + "\":\"";
         int start = json.indexOf(marker);
         if (start < 0) {
             throw new AssertionError("Missing JSON field: " + field);
         }
         start += marker.length();
-        int end = json.indexOf('\\\"', start);
+        int end = json.indexOf('"', start);
         if (end <= start) {
             throw new AssertionError("Missing JSON string value: " + field);
         }
