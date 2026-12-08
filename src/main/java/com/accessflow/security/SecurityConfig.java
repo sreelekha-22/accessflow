@@ -6,8 +6,6 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -77,7 +75,9 @@ public class SecurityConfig {
     @Bean
     @Profile("local")
     JwtEncoder localJwtEncoder(SecretKey localJwtSecret) {
-        return new NimbusJwtEncoder(new ImmutableSecret<>(localJwtSecret));
+        return NimbusJwtEncoder.withSecretKey(localJwtSecret)
+                .algorithm(MacAlgorithm.HS256)
+                .build();
     }
 
     @Bean
