@@ -1,7 +1,20 @@
 spring:
   application:
     name: accessflow
+  profiles:
+    default: local
 
 server:
   port: ${SERVER_PORT:8080}
 
+accessflow:
+  security:
+    jwt:
+      secret: ${ACCESSFLOW_JWT_SECRET}
+      issuer: accessflow-local
+      expiration-seconds: 900
+  local-users:
+    requester-password: ${ACCESSFLOW_REQUESTER_PASSWORD}
+    approver-password: ${ACCESSFLOW_APPROVER_PASSWORD}
+    fulfiller-password: ${ACCESSFLOW_FULFILLER_PASSWORD}
+    admin-password: ${ACCESSFLOW_ADMIN_PASSWORD}
