@@ -1,19 +1,21 @@
 package com.accessflow.api;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @SpringBootTest(properties = {
         "spring.profiles.active=local",
@@ -31,9 +33,6 @@ class AuthControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     @Test
     void validCredentialsReturnBearerTokenAndTokenAuthenticatesUser() throws Exception {
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/token")
@@ -49,8 +48,11 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.expiresIn").value(900))
                 .andReturn();
 
-        String token = objectMapper.readTree(loginResult.getResponse().getContentAsString())
-                .get("accessToken").asText();
+        String response = loginResult.getResponse().getContentAsString();
+        Matcher matcher = Pattern.compile("\\\"accessToken\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+                .matcher(response);
+        assertTrue(matcher.find(), "Login response should contain an access token");
+        String token = matcher.group(1);
 
         mockMvc.perform(get("/api/v1/auth/me")
                         .header("Authorization", "Bearer " + token))
