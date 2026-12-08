@@ -14,7 +14,9 @@ public class CurrentUserController {
     @GetMapping("/me")
     public CurrentUserResponse currentUser(Authentication authentication) {
         List<String> roles = authentication.getAuthorities().stream()
-                .map(authority -> authority.getAuthority().replaceFirst("^ROLE_", ""))
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> authority.startsWith("ROLE_"))
+                .map(authority -> authority.substring("ROLE_".length()))
                 .toList();
 
         return new CurrentUserResponse(authentication.getName(), roles);
