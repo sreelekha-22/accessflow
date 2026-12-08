@@ -1,48 +1,59 @@
 # AccessFlow — Implementation Status
 
 > Last verified: 2026-12-08  
-> Repository: `sreelekha-22/accessflow`  
-> Default branch: `main`
+> Repository: sreelekha-22/accessflow  
+> Default branch: main
 
 ## Current state
 
-**Phase:** Local JWT authentication implemented and CI-verified; request persistence is next.
+**Phase:** Local authentication and first persistence-backed requester workflow implemented; CI verification pending for this milestone.
 
-The repository contains the documentation scaffold, MVP requirements, Spring Boot application skeleton, local JWT login/token validation, role-bearing principals, and a prepared Microsoft Entra resource-server profile.
+The repository contains a Spring Boot modular monolith, local JWT authentication, PostgreSQL/JPA persistence configuration, and request submission/retrieval endpoints. The latest request workflow code has been committed; its GitHub Actions result must be checked before calling it CI-verified.
 
-## Verified progress
+## Implemented in source
 
 - [x] GitHub repository and write access verified.
 - [x] Persistent engineering instructions and resume mechanism added.
 - [x] MVP workflow and acceptance criteria documented.
 - [x] Java 21 / Spring Boot 4.2.0 / Maven project configured.
-- [x] Spring Boot application entry point and health endpoint added.
-- [x] Local JWT login endpoint: POST /api/v1/auth/token.
-- [x] Stateless Bearer-token validation with Spring Security.
+- [x] Stateless local JWT login and Bearer-token validation.
 - [x] Local in-memory development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN.
 - [x] Authenticated identity endpoint: GET /api/v1/auth/me.
 - [x] Local passwords and JWT signing secret supplied through environment variables.
 - [x] Microsoft Entra issuer/audience resource-server profile prepared.
-- [x] JWT integration tests authored and passed in CI.
-- [x] GitHub Actions Maven verification passed.
-- [ ] Persistence-backed access-request submission and retrieval.
-- [ ] Approval, rejection, cancellation, and fulfillment.
-- [ ] Endpoint-level role authorization for workflow actions.
-- [ ] Transactional audit history.
-- [ ] Entra tenant configuration and end-to-end SSO test.
+- [x] PostgreSQL JDBC driver and Spring Data JPA dependencies added.
+- [x] Docker Compose PostgreSQL service added.
+- [x] Access request JPA entity, repository, service, and REST controller added.
+- [x] Request submission derives requester identity from the authenticated principal.
+- [x] Request starts in PENDING_APPROVAL and stores timestamps.
+- [x] Request list and detail retrieval are scoped to the authenticated requester.
+- [x] Backend restricts request endpoints to the REQUESTER role.
+- [x] Integration tests added for submission, persistence/retrieval, validation, ownership isolation, and role authorization.
+- [ ] Latest GitHub Actions run for the persistence/request workflow confirmed successful.
+
+## Not yet implemented
+
+- [ ] Approval and rejection with mandatory rejection reason.
+- [ ] Requester cancellation of pending requests.
+- [ ] IT fulfillment of approved requests.
+- [ ] Transactional append-only audit history.
+- [ ] Explicit optimistic-concurrency handling for state transitions.
+- [ ] Versioned database migrations and production schema validation pipeline.
+- [ ] Entra tenant configuration, app-role mapping, and end-to-end SSO test.
+- [ ] Frontend React/MSAL integration.
 
 ## Authentication design
 
 | Mode | Current status |
 |---|---|
-| Local JWT | Implemented and CI-verified |
+| Local JWT | Implemented; earlier CI run #31 passed |
 | Local users | In-memory, environment-supplied passwords, BCrypt |
 | JWT claims | Subject, issuer, issue/expiry timestamps, roles |
 | Token algorithm | HS256 for local-only token issuance |
 | Production SSO | Entra resource-server profile prepared; tenant/app registration and role-claim mapping still required |
 | Frontend SSO | React/MSAL authorization-code flow with PKCE planned; not implemented |
 
-Local accounts are development-only. Production should use the organization's Entra tenant rather than AccessFlow-managed employee passwords. The API must receive an Entra **access token for the AccessFlow API**, not an ID token.
+Local accounts are development-only. Production should use the organization's Entra tenant rather than AccessFlow-managed employee passwords. The API must receive an Entra access token for the AccessFlow API, not an ID token.
 
 ## Technical decisions
 
@@ -52,36 +63,35 @@ Local accounts are development-only. Production should use the organization's En
 | Build | Maven |
 | Architecture | Modular monolith |
 | Web / security | Spring MVC and Spring Security |
-| Persistence | Not yet added; PostgreSQL intended |
+| Persistence | PostgreSQL with Spring Data JPA |
+| Local schema handling | Hibernate update for local development only |
+| Test database | H2 in-memory |
 | Kafka / Redis / AWS | Deferred until concrete use cases exist |
+
+Production schema migrations are not yet configured. Do not use Hibernate auto-update as a production migration strategy.
 
 ## CI verification
 
-GitHub Actions run **#31** completed successfully for commit `2931038618c63d1cdeb4d86be550fc86d1d4ee16`.
-
-- Maven `verify`: passed
-- Tests: 5 run, 0 failures, 0 errors, 0 skipped
-- Test classes: application context, health controller, JWT authentication integration
-
-An earlier run found a Java generic type mismatch in JWT role conversion. It was fixed, and the subsequent run passed. The successful run verifies compilation and tests for that commit.
+The earlier authentication-only commit passed GitHub Actions run #31: Maven verify, 5 tests, 0 failures, 0 errors, 0 skipped. That result does not verify the new persistence/request workflow. Check the latest workflow run before reporting the current milestone as passed.
 
 ## Next implementation tasks
 
-1. Add PostgreSQL persistence and local Docker Compose configuration.
-2. Implement request submission and retrieval using the authenticated principal as requester identity.
-3. Add integration tests for validation, persistence, and retrieval.
-4. Implement approval/rejection/cancellation/fulfillment with endpoint-level role authorization.
-5. Add transactional audit history.
-6. Complete Entra app-role claim mapping when the organization's intended role configuration is available.
+1. Verify CI for the PostgreSQL/JPA and requester request slice; fix any build/test failures.
+2. Add approval and rejection with approver authorization and mandatory rejection reason.
+3. Add requester cancellation and IT fulfillment with role enforcement.
+4. Add transactional audit history and concurrency-safe state transitions.
+5. Add versioned database migrations and production schema validation.
+6. Complete Entra app-role mapping when the organization's intended role configuration is available.
 
 ## Current resume point
 
-**Resume at Task 1: add PostgreSQL persistence and local development configuration, then implement the request submission/retrieval slice.**
+**Resume by checking/fixing the current CI run. Then implement approval/rejection as the next workflow slice.**
 
 ## Milestone history
 
 - 2026-12-07 — Repository documentation scaffold created.
 - 2026-12-08 — MVP workflow baseline documented.
 - 2026-12-08 — Java 21 / Spring Boot application skeleton and health endpoint added.
-- 2026-12-08 — Local JWT login, Bearer-token validation, role-bearing claims, current-user endpoint, tests, and Entra resource-server profile added.
-- 2026-12-08 — GitHub Actions run #31 passed: Maven verify, 5 tests, 0 failures.
+- 2026-12-08 — Local JWT login, Bearer-token validation, current-user endpoint, tests, and Entra resource-server profile added.
+- 2026-12-08 — GitHub Actions run #31 passed for authentication baseline.
+- 2026-12-08 — PostgreSQL/JPA persistence, Docker Compose, requester submission/retrieval, role/ownership checks, and integration tests committed; latest CI result pending.
