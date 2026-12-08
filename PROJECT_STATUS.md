@@ -19,7 +19,8 @@ The repository contains the documentation scaffold, MVP requirements baseline, a
 - [x] Spring Boot application entry point added.
 - [x] GET /api/v1/health endpoint added.
 - [x] Application context test and health-controller unit test authored.
-- [ ] Maven build and tests executed successfully.
+- [x] GitHub Actions Maven verification workflow added.
+- [ ] Maven build and tests verified by a workflow run.
 - [ ] Persistence-backed access-request submission and retrieval.
 - [ ] Approval, rejection, cancellation, and fulfillment.
 - [ ] Server-side role authorization.
@@ -35,29 +36,30 @@ The repository contains the documentation scaffold, MVP requirements baseline, a
 | Build | Maven |
 | Architecture | Modular monolith for first complete workflow |
 | Web | Spring MVC |
-| Validation | Bean Validation starter included; DTO validation not implemented yet |
+| Validation | Bean Validation starter included; request DTO validation not implemented yet |
 | Persistence | Not yet added; PostgreSQL remains intended |
 | Authentication / authorization | Not implemented |
 | Kafka / Redis / AWS | Deferred until concrete use cases are defined |
 
 ## Validation environment
 
-The current execution environment has Java 21 installed, but Maven is not installed and outbound access to GitHub could not be resolved from the shell. Therefore, the Maven build and tests could not be run here. The tests are authored but must not be reported as passing. A GitHub Actions Maven verification workflow is being added so the repository can validate builds in CI.
+Java 21 is available in the current shell, but Maven is not installed and outbound access to GitHub could not be resolved from the shell. The repository's GitHub Actions Maven workflow has been committed, but no workflow run is visible yet. Therefore, the Maven build and tests are **not verified**. The tests are authored but must not be reported as passing.
 
 ## Next implementation tasks
 
-1. Get the initial application build verified by CI.
-2. Add the persistence layer and PostgreSQL development configuration.
-3. Implement the first request submission/retrieval vertical slice with an authenticated actor identity.
-4. Add integration tests for validation, persistence, and retrieval.
-5. Implement the remaining state transitions, role authorization, and transactional audit history.
+1. Verify the initial application build in GitHub Actions.
+2. Add persistence and PostgreSQL development configuration.
+3. Select the initial authentication approach before exposing request creation; requester identity must come from a trusted authenticated principal, not a caller-supplied request-body field.
+4. Implement the first request submission/retrieval vertical slice.
+5. Add integration tests for validation, persistence, and retrieval.
+6. Implement remaining state transitions, role authorization, and transactional audit history.
 
 ## Current resume point
 
-**Resume at Task 1: verify the initial Spring Boot build through CI, then add persistence and the request API.**
+**Resume at Task 1: verify the initial Spring Boot build. Then confirm the local authentication approach before implementing the request API.**
 
 ## Milestone history
 
 - 2026-12-07 — Empty repository inspected; documentation scaffold created.
 - 2026-12-08 — MVP requirements baseline documented.
-- 2026-12-08 — Java 21 / Spring Boot 4.2.0 application skeleton, health endpoint, and initial tests added. Build not yet executed.
+- 2026-12-08 — Java 21 / Spring Boot 4.2.0 application skeleton, health endpoint, initial tests, and Maven CI workflow added. Build not yet verified.
