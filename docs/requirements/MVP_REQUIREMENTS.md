@@ -43,9 +43,7 @@ Do not store passwords, access tokens, private keys, or other credentials in a r
 1. An authenticated requester submits a request with a target resource, access level, and business justification.
 2. The system validates the input and creates the request in PENDING_APPROVAL.
 3. An authorized approver reviews the request.
-4. The approver either:
-   - approves it, moving it to APPROVED; or
-   - rejects it with a mandatory reason, moving it to REJECTED.
+4. The approver either approves it, moving it to APPROVED, or rejects it with a mandatory reason, moving it to REJECTED.
 5. An authorized IT fulfiller can fulfill an APPROVED request, recording who fulfilled it and when. The request moves to FULFILLED.
 6. A requester may cancel their own request while it is still PENDING_APPROVAL, moving it to CANCELLED.
 7. Each successful state transition creates an audit entry.
@@ -60,7 +58,7 @@ Do not store passwords, access tokens, private keys, or other credentials in a r
 | PENDING_APPROVAL | Cancel | CANCELLED | Requester who owns request |
 | APPROVED | Mark fulfilled | FULFILLED | IT fulfiller |
 
-All other transitions must be rejected. In particular, rejected, cancelled, and fulfilled requests cannot be approved or fulfilled again through the MVP workflow.
+All other transitions must be rejected. Rejected, cancelled, and fulfilled requests cannot be approved or fulfilled again through the MVP workflow.
 
 ## 6. Validation and authorization rules
 
@@ -77,16 +75,7 @@ All other transitions must be rejected. In particular, rejected, cancelled, and 
 
 ## 7. Audit requirements
 
-Record at least:
-
-- Request identifier
-- Action / transition
-- Previous and resulting status
-- Actor identifier and role
-- Timestamp
-- Optional reason or fulfillment reference
-
-Audit entries are append-only from the application's normal workflow. Do not expose an API that lets ordinary users edit or delete audit history.
+Record request identifier, action/transition, previous and resulting status, actor identifier and role, timestamp, and optional reason or fulfillment reference. Audit entries are append-only through the normal application workflow; ordinary users must not be able to edit or delete them.
 
 ## 8. Error and consistency behavior
 
@@ -100,22 +89,21 @@ Audit entries are append-only from the application's normal workflow. Do not exp
 
 ## 9. Notifications and asynchronous processing
 
-Notifications are not required for the first vertical slice. The application should keep state changes and audit persistence reliable first. A later milestone may add event publication and notification delivery after a concrete use case is agreed.
-
-Kafka is therefore not a prerequisite for the initial request/approval/fulfillment workflow.
+Notifications are not required for the first vertical slice. The application should keep state changes and audit persistence reliable first. Kafka is not a prerequisite for the initial request/approval/fulfillment workflow.
 
 ## 10. Initial technical direction
 
-Proposed initial approach:
+Selected application baseline:
 
 - Java 21
-- Spring Boot application
-- Maven build
-- A modular monolith for the first complete workflow
-- Relational persistence, with PostgreSQL as the intended database
-- Automated tests for validation, transitions, authorization, and persistence
+- Spring Boot 4.2.0
+- Maven
+- Spring MVC
+- Modular monolith for the first complete workflow
+- PostgreSQL intended for persistence; not yet configured
+- Automated tests for business rules and persistence
 
-Exact framework/dependency versions and database configuration are to be recorded in the build files when the application skeleton is created. Redis, Kafka, AWS services, and separate microservices are deferred until a justified requirement exists.
+Redis, Kafka, AWS services, and separate deployable services are deferred until justified by a concrete requirement.
 
 ## 11. Explicit non-goals for the MVP
 
