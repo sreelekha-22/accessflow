@@ -4,50 +4,66 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 
 ## Current implementation
 
-The repository contains an initial Java 21 / Spring Boot 4.2.0 application skeleton and a basic health endpoint. The access-request workflow, persistence, authentication, approval, fulfillment, and audit history are not implemented yet.
+The repository now contains:
+- Java 21 / Spring Boot 4.2.0 application skeleton
+- Public health endpoint
+- Local JWT login and Bearer-token validation
+- Local development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN
+- Prepared Microsoft Entra ID JWT resource-server profile
+
+The access-request workflow, persistence, approval, fulfillment, and audit history are not implemented yet. JWT authentication code has been committed, but the Maven build and tests have not yet been verified.
 
 ## Technology
 
 - Java 21
 - Spring Boot 4.2.0
 - Maven
-- Spring MVC
-- Bean Validation (dependency included; request validation will be added with the request API)
+- Spring MVC, Spring Security, OAuth2 Resource Server
+- Bean Validation
 
 The first implementation is a modular monolith. PostgreSQL, Kafka, Redis, and AWS integrations will be introduced only when their use cases are implemented and tested.
 
 ## Run locally
 
-Prerequisites:
-- JDK 21
-- Maven 3.6.3 or later
+Prerequisites: JDK 21 and Maven 3.6.3 or later.
 
-Start the application:
+Set local environment variables in PowerShell:
+
+```powershell
+$env:ACCESSFLOW_JWT_SECRET = "<base64-encoded-random-secret-at-least-32-bytes>"
+$env:ACCESSFLOW_REQUESTER_PASSWORD = "<local-password>"
+$env:ACCESSFLOW_APPROVER_PASSWORD = "<local-password>"
+$env:ACCESSFLOW_FULFILLER_PASSWORD = "<local-password>"
+$env:ACCESSFLOW_ADMIN_PASSWORD = "<local-password>"
+```
+
+Start the app:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Check the health endpoint:
+Login:
 
-```bash
-curl http://localhost:8080/api/v1/health
-```
+```http
+POST http://localhost:8080/api/v1/auth/token
+Content-Type: application/json
 
-Expected response:
-
-```json
 {
-  "application": "AccessFlow",
-  "status": "UP"
+  "username": "requester",
+  "password": "<local-password>"
 }
 ```
+
+Use the returned access token as `Authorization: Bearer <token>` on protected endpoints. `GET /api/v1/auth/me` returns the authenticated user and roles. `GET /api/v1/health` is public.
 
 Run tests:
 
 ```bash
-mvn test
+mvn verify
 ```
+
+See [Authentication and SSO design](docs/security/AUTHENTICATION_AND_SSO.md) for the local JWT setup and future Microsoft Entra integration. Never commit real secrets.
 
 ## Repository workflow
 
