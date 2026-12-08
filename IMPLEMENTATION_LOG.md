@@ -4,6 +4,37 @@ This file records implementation milestones, decisions, validation results, and 
 
 ---
 
+## 2026-12-08 — MVP requirements baseline
+
+**Type:** Requirements and workflow design
+
+### Changes
+
+- Added `docs/requirements/MVP_REQUIREMENTS.md`.
+- Defined requester, approver, IT fulfiller, and administrator actors.
+- Defined the initial request fields and lifecycle.
+- Defined allowed state transitions: submit, approve, reject, requester cancellation while pending, and fulfillment after approval.
+- Documented backend authorization, validation, audit, consistency, and error-handling requirements.
+- Defined acceptance criteria for the first persistence-backed vertical slice.
+
+### Decisions
+
+- Start with a modular monolith so the first end-to-end workflow can be implemented and tested coherently.
+- Proposed Java 21, Spring Boot, Maven, and PostgreSQL for the initial implementation.
+- Defer Kafka, Redis, AWS integrations, notifications, and separate deployable services until concrete use cases justify them.
+- Treat role names and workflow behavior as the baseline design for this implementation; revise if the user's actual internal workflow differs.
+
+### Validation
+
+- Requirements and documentation files were committed to GitHub.
+- No application build or automated test was run because application source code and build configuration do not exist yet.
+
+### Resume point
+
+Create the buildable Spring Boot application skeleton, then implement request submission and retrieval with persistence.
+
+---
+
 ## 2026-12-07 — Repository documentation scaffold
 
 **Type:** Repository initialization
