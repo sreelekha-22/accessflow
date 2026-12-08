@@ -70,6 +70,9 @@ All other transitions must be rejected. Rejected, cancelled, and fulfilled reque
 - Rejection requires a non-blank reason.
 - Fulfillment requires a completion note or reference.
 - A caller must not gain authority by submitting a role or requester ID in the request body.
+- Local development authentication uses short-lived JWT access tokens issued by the local profile; local users are in-memory only and are not production identities.
+- Production authentication is intended to use Microsoft Entra ID SSO. The API must validate Entra-issued access tokens for the AccessFlow API and map explicitly assigned app roles or approved group claims to application roles.
+- The API must not accept an ID token as an API access token.
 - Authorization must be enforced by the backend, not only by UI controls.
 - A request's current state must be checked as part of the state-changing operation.
 
