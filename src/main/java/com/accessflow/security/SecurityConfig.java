@@ -1,27 +1,31 @@
 package com.accessflow.security;
 
+import java.util.Base64;
+import java.util.List;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
-
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
-
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
 
 @Configuration
 public class SecurityConfig {
@@ -46,10 +50,15 @@ public class SecurityConfig {
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> jwt.getClaimAsStringList("roles")
-                .stream()
-                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                .toList());
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            if (roles == null) {
+                return List.of();
+            }
+            return roles.stream()
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                    .toList();
+        });
         return converter;
     }
 
@@ -74,16 +83,19 @@ public class SecurityConfig {
     @Bean
     @Profile("local")
     JwtDecoder localJwtDecoder(SecretKey localJwtSecret) {
-        return NimbusJwtDecoder.withSecretKey(localJwtSecret).build();
+        return NimbusJwtDecoder.withSecretKey(localJwtSecret)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
     }
 
     @Bean
     @Profile("local")
     SecretKey localJwtSecret(
-            @org.springframework.beans.factory.annotation.Value("${accessflow.security.jwt.secret}") String encodedSecret) {
+            @Value("${accessflow.security.jwt.secret}") String encodedSecret) {
         byte[] decoded = Base64.getDecoder().decode(encodedSecret);
         if (decoded.length < 32) {
-            throw new IllegalStateException("ACCESSFLOW_JWT_SECRET must decode to at least 32 bytes");
+            throw new IllegalStateException(
+                    "ACCESSFLOW_JWT_SECRET must decode to at least 32 bytes");
         }
         return new SecretKeySpec(decoded, "HmacSHA256");
     }
