@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: accessflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: accessflow
+      POSTGRES_USER: accessflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-accessflow-local}
+    ports:
+      - "5432:5432"
+    volumes:
+      - accessflow-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accessflow -d accessflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  accessflow-postgres-data:
