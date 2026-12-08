@@ -13,21 +13,26 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 @SpringBootTest(properties = {
         "spring.profiles.active=local",
         "accessflow.security.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         "accessflow.security.jwt.issuer=accessflow-test",
         "accessflow.security.jwt.expiration-seconds=900",
-        "accessflow.local-users.requester-password=Requester-Test-Password-123!",
-        "accessflow.local-users.approver-password=Approver-Test-Password-123!",
-        "accessflow.local-users.fulfiller-password=Fulfiller-Test-Password-123!",
-        "accessflow.local-users.admin-password=Admin-Test-Password-123!"
+        "accessflow.local-users.requester-password=unit-test-requester-value",
+        "accessflow.local-users.approver-password=unit-test-approver-value",
+        "accessflow.local-users.fulfiller-password=unit-test-fulfiller-value",
+        "accessflow.local-users.admin-password=unit-test-admin-value"
 })
 @AutoConfigureMockMvc
 class AuthControllerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
     void validCredentialsReturnBearerTokenAndTokenAuthenticatesUser() throws Exception {
@@ -36,7 +41,7 @@ class AuthControllerIntegrationTest {
                         .content("""
                                 {
                                   "username": "requester",
-                                  "password": "Requester-Test-Password-123!"
+                                  "password": "unit-test-requester-value"
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -44,12 +49,8 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.expiresIn").value(900))
                 .andReturn();
 
-        String response = loginResult.getResponse().getContentAsString();
-        String token = com.fasterxml.jackson.databind.json.JsonMapper.builder()
-                .build()
-                .readTree(response)
-                .get("accessToken")
-                .asText();
+        String token = objectMapper.readTree(loginResult.getResponse().getContentAsString())
+                .get("accessToken").asText();
 
         mockMvc.perform(get("/api/v1/auth/me")
                         .header("Authorization", "Bearer " + token))
@@ -65,7 +66,7 @@ class AuthControllerIntegrationTest {
                         .content("""
                                 {
                                   "username": "requester",
-                                  "password": "incorrect-password"
+                                  "password": "not-the-correct-value"
                                 }
                                 """))
                 .andExpect(status().isUnauthorized());
