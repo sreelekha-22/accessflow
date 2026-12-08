@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.accessflow.requests.AccessRequest;
 import com.accessflow.requests.AccessRequestRepository;
 
 @SpringBootTest(properties = {
@@ -97,26 +98,15 @@ class AccessRequestIntegrationTest {
 
     @Test
     void requesterCannotReadAnotherUsersRequest() throws Exception {
-        String ownerToken = loginAndGetToken("requester", "unit-test-requester-value");
-        String otherToken = loginAndGetToken("approver", "unit-test-approver-value");
+        AccessRequest anotherUsersRequest = repository.save(AccessRequest.submit(
+                "different-requester",
+                "HR Portal",
+                "READ",
+                "Need access for assigned HR reporting."));
+        String token = loginAndGetToken("requester", "unit-test-requester-value");
 
-        MvcResult created = mockMvc.perform(post("/api/v1/requests")
-                        .header("Authorization", "Bearer " + ownerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "targetResource": "HR Portal",
-                                  "requestedAccessLevel": "READ",
-                                  "businessJustification": "Need access for assigned HR reporting."
-                                }
-                                """))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        String requestId = extractJsonString(created.getResponse().getContentAsString(), "id");
-
-        mockMvc.perform(get("/api/v1/requests/" + requestId)
-                        .header("Authorization", "Bearer " + otherToken))
+        mockMvc.perform(get("/api/v1/requests/" + anotherUsersRequest.getId())
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound());
     }
 
