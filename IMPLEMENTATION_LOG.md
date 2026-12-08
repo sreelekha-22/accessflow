@@ -4,6 +4,37 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-08 — Request persistence workflow verified in CI
+
+**Type:** CI validation and integration-test corrections
+
+### Corrections made during verification
+
+- Added the Spring Data JPA starter and PostgreSQL/H2 dependencies after the first workflow attempt showed the JPA APIs were not on the compile classpath.
+- Replaced brittle JSON regular-expression parsing in the request integration tests with a small JSON-field extractor.
+- Made request test data deterministic by clearing persisted requests before each test.
+- Filtered Spring Security's framework-level bearer authentication factor from the current-user API response so that the response contains application roles only.
+- Changed the ownership-isolation test to use a different request owner while keeping the caller in the REQUESTER role. This verifies the 404 ownership rule independently of endpoint role authorization.
+
+### Verified result
+
+GitHub Actions run #58 for commit ee32353c149a07ee44b9bee0cc16f4fb4d3a0773 passed.
+
+- Maven verify: **BUILD SUCCESS**
+- Tests run: 9
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Test classes: application context (1), health controller (1), access-request integration (4), JWT authentication integration (3)
+
+Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/48052635193
+
+### Resume point
+
+Implement approval and rejection with approver authorization, mandatory rejection reason, and valid-state checks.
+
+---
+
 ## 2026-12-08 — PostgreSQL persistence and requester request workflow
 
 **Type:** Persistence and first business workflow implementation
@@ -34,12 +65,11 @@ Add new entries at the top. Preserve historical entries.
 
 ### Validation
 
-- Source changes and integration tests have been committed.
-- GitHub Actions result for this commit has not yet been verified; do not treat this milestone as CI-passed until the workflow completes.
+- GitHub Actions run #58 passed Maven verify: 9 tests, 0 failures, 0 errors, 0 skipped.
 
 ### Resume point
 
-Check the latest GitHub Actions run and address any failures. Then implement approval and rejection.
+Implement approval and rejection.
 
 ---
 
