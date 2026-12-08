@@ -1,39 +1,54 @@
 # AccessFlow
 
-AccessFlow is an internal IT access-request-management application. Its purpose is to provide a structured workflow for requesting access to internal systems, reviewing and approving requests, tracking fulfillment, and maintaining an auditable history.
+AccessFlow is an internal IT access-request-management application. Its MVP workflow is documented in [MVP requirements](docs/requirements/MVP_REQUIREMENTS.md).
 
-> **Repository status:** MVP requirements documented. The application skeleton and executable workflows are the next implementation milestones.
+## Current implementation
 
-## MVP workflow
+The repository contains an initial Java 21 / Spring Boot 4.2.0 application skeleton and a basic health endpoint. The access-request workflow, persistence, authentication, approval, fulfillment, and audit history are not implemented yet.
 
-An employee submits an access request, an authorized approver approves or rejects it, and an IT fulfiller records completion of an approved request. A requester may cancel a request while it is awaiting approval. Successful state transitions are intended to have an audit record.
+## Technology
 
-See [MVP requirements](docs/requirements/MVP_REQUIREMENTS.md) for actors, fields, state transitions, validation, authorization, consistency expectations, and acceptance criteria.
+- Java 21
+- Spring Boot 4.2.0
+- Maven
+- Spring MVC
+- Bean Validation (dependency included; request validation will be added with the request API)
 
-## Technology direction
+The first implementation is a modular monolith. PostgreSQL, Kafka, Redis, and AWS integrations will be introduced only when their use cases are implemented and tested.
 
-The initial implementation is planned as a Java 21 / Spring Boot / Maven modular monolith with PostgreSQL persistence. Exact dependency versions and configuration will be established in the application skeleton.
+## Run locally
 
-Kafka, Redis, AWS integrations, notifications, and separate deployable services are deferred until concrete use cases justify them. They are not currently implemented.
+Prerequisites:
+- JDK 21
+- Maven 3.6.3 or later
 
-## Repository guide
+Start the application:
 
-| File | Purpose |
-|---|---|
-| `AGENTS.md` | Persistent implementation instructions and engineering standards |
-| `PROJECT_STATUS.md` | Current phase, verified progress, open work, and next task |
-| `IMPLEMENTATION_LOG.md` | Chronological implementation decisions, validation, and milestones |
-| `docs/requirements/MVP_REQUIREMENTS.md` | MVP workflow and acceptance criteria |
-| `README.md` | Project overview and build/run guidance |
+```bash
+mvn spring-boot:run
+```
 
-## Working on the project
+Check the health endpoint:
 
-1. Read `AGENTS.md`, `PROJECT_STATUS.md`, and the latest entries in `IMPLEMENTATION_LOG.md`.
-2. Inspect the actual source tree, tests, build files, configuration, and recent commits.
-3. Continue from the next incomplete task; do not restart or duplicate completed work.
-4. Run the relevant checks and record their actual results.
-5. Update the status and implementation log with every meaningful milestone.
+```bash
+curl http://localhost:8080/api/v1/health
+```
 
-## Build and run
+Expected response:
 
-Build and run commands will be added after the application skeleton is created and verified.
+```json
+{
+  "application": "AccessFlow",
+  "status": "UP"
+}
+```
+
+Run tests:
+
+```bash
+mvn test
+```
+
+## Repository workflow
+
+Read [AGENTS.md](AGENTS.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), and [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) before continuing implementation. GitHub is the source of truth for code and implementation progress.
