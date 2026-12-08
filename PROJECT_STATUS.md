@@ -6,60 +6,77 @@
 
 ## Current state
 
-**Phase:** Spring Boot application skeleton committed; first request workflow slice is next.
+**Phase:** Initial local JWT authentication implemented in source; build verification pending.
 
-The repository contains the documentation scaffold, MVP requirements baseline, and initial Java application skeleton. The health endpoint and tests are authored but have not yet been executed in a build environment.
+The repository contains the documentation scaffold, MVP requirements, Spring Boot application skeleton, local JWT login/token validation, role-bearing principals, and a prepared Microsoft Entra resource-server profile.
+
+The Maven build and tests have not yet been executed successfully in an available environment. Do not report authentication as tested until CI or a local Maven run passes.
 
 ## Verified progress
 
 - [x] GitHub repository and write access verified.
 - [x] Persistent engineering instructions and resume mechanism added.
-- [x] MVP actors, workflow, state transitions, validation, authorization, audit, and acceptance criteria documented.
-- [x] Java 21 / Spring Boot 4.2.0 / Maven project descriptor added.
-- [x] Spring Boot application entry point added.
-- [x] GET /api/v1/health endpoint added.
-- [x] Application context test and health-controller unit test authored.
+- [x] MVP workflow and acceptance criteria documented.
+- [x] Java 21 / Spring Boot 4.2.0 / Maven project configured.
+- [x] Spring Boot application entry point and health endpoint added.
+- [x] Local JWT login endpoint authored: POST /api/v1/auth/token.
+- [x] Stateless Bearer-token validation authored with Spring Security.
+- [x] Local in-memory development roles authored: REQUESTER, APPROVER, IT_FULFILLER, ADMIN.
+- [x] Authenticated identity endpoint authored: GET /api/v1/auth/me.
+- [x] Local secrets supplied through environment variables; no real credentials committed.
+- [x] Microsoft Entra issuer/audience resource-server profile prepared.
+- [x] JWT authentication integration tests authored.
 - [x] GitHub Actions Maven verification workflow added.
-- [ ] Maven build and tests verified by a workflow run.
+- [ ] Maven build and tests verified by CI.
 - [ ] Persistence-backed access-request submission and retrieval.
 - [ ] Approval, rejection, cancellation, and fulfillment.
-- [ ] Server-side role authorization.
+- [ ] Endpoint-level role authorization for workflow actions.
 - [ ] Transactional audit history.
-- [ ] Project-specific concurrency, failure, and security tests.
+- [ ] Entra tenant configuration and end-to-end SSO test.
+
+## Authentication design
+
+| Mode | Current status |
+|---|---|
+| Local JWT | Implemented in source; not build/test verified |
+| Local users | In-memory, environment-supplied passwords, BCrypt |
+| JWT claims | Subject, issuer, issue/expiry timestamps, roles |
+| Token algorithm | HS256 for local-only token issuance |
+| Production SSO | Microsoft Entra integration prepared at resource-server configuration level; tenant/app registration and role-claim mapping still required |
+| Frontend SSO | React/MSAL authorization-code flow with PKCE planned; not implemented |
+
+Local accounts are development-only. Production should use the organization's Entra tenant rather than AccessFlow-managed employee passwords. The API must receive an Entra **access token for the AccessFlow API**, not an ID token.
 
 ## Technical decisions
 
 | Area | Current status |
 |---|---|
-| Java | 21 configured in pom.xml |
-| Spring Boot | 4.2.0 configured in pom.xml |
+| Java / Spring Boot | Java 21 / Spring Boot 4.2.0 |
 | Build | Maven |
-| Architecture | Modular monolith for first complete workflow |
-| Web | Spring MVC |
-| Validation | Bean Validation starter included; request DTO validation not implemented yet |
-| Persistence | Not yet added; PostgreSQL remains intended |
-| Authentication / authorization | Not implemented |
-| Kafka / Redis / AWS | Deferred until concrete use cases are defined |
+| Architecture | Modular monolith |
+| Web / security | Spring MVC and Spring Security |
+| Persistence | Not yet added; PostgreSQL intended |
+| Kafka / Redis / AWS | Deferred until concrete use cases exist |
 
 ## Validation environment
 
-Java 21 is available in the current shell, but Maven is not installed and outbound access to GitHub could not be resolved from the shell. The repository's GitHub Actions Maven workflow has been committed, but no workflow run is visible yet. Therefore, the Maven build and tests are **not verified**. The tests are authored but must not be reported as passing.
+The available shell has Java 21 but no Maven, and shell network access to GitHub failed. GitHub Actions workflow runs were previously not visible. The new security code and tests are committed but **not verified by compilation or test execution**.
 
 ## Next implementation tasks
 
-1. Verify the initial application build in GitHub Actions.
-2. Add persistence and PostgreSQL development configuration.
-3. Select the initial authentication approach before exposing request creation; requester identity must come from a trusted authenticated principal, not a caller-supplied request-body field.
-4. Implement the first request submission/retrieval vertical slice.
-5. Add integration tests for validation, persistence, and retrieval.
-6. Implement remaining state transitions, role authorization, and transactional audit history.
+1. Get Maven CI to run and fix any compilation or test failures.
+2. Confirm Entra claim-to-role mapping against a representative token or agreed app-role design.
+3. Add PostgreSQL persistence and implement request submission/retrieval.
+4. Use the authenticated principal as the requester identity; never accept caller-supplied roles or requester identity.
+5. Add workflow action authorization and transactional audit records.
 
 ## Current resume point
 
-**Resume at Task 1: verify the initial Spring Boot build. Then confirm the local authentication approach before implementing the request API.**
+**Resume by verifying the Spring Security/JWT code in CI. Then implement the persistence-backed request submission/retrieval slice.**
 
 ## Milestone history
 
-- 2026-12-07 — Empty repository inspected; documentation scaffold created.
-- 2026-12-08 — MVP requirements baseline documented.
-- 2026-12-08 — Java 21 / Spring Boot 4.2.0 application skeleton, health endpoint, initial tests, and Maven CI workflow added. Build not yet verified.
+- 2026-12-07 — Repository documentation scaffold created.
+- 2026-12-08 — MVP workflow baseline documented.
+- 2026-12-08 — Java 21 / Spring Boot application skeleton and health endpoint added.
+- 2026-12-08 — Local JWT login, Bearer-token validation, role-bearing token claims, current-user endpoint, tests, and Entra resource-server profile added. Build not yet verified.
