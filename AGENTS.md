@@ -41,21 +41,7 @@ Do not invent user experience, production deployment, adoption, scale, performan
 
 ## 4. Requirements before architecture
 
-Before implementing a workflow, identify:
-
-- Actors and permissions
-- Main success path
-- Validation rules and state transitions
-- Approval and rejection behavior
-- Cancellation, resubmission, and change behavior
-- Duplicate requests and idempotency expectations
-- Concurrency and stale-update behavior
-- Notifications and asynchronous side effects
-- Audit requirements
-- Failure handling, retries, and recovery
-- Security and sensitive-data considerations
-
-Record meaningful decisions and their trade-offs. If a requirement is ambiguous and materially changes the design, ask the user rather than silently inventing it.
+Before implementing a workflow, identify actors, permissions, main success paths, validation, state transitions, duplicate/idempotency expectations, concurrency, notifications, audit, failures, retries, recovery, security, and sensitive-data considerations. Record meaningful decisions and trade-offs. Ask the user when an ambiguity materially changes the design.
 
 ## 5. Engineering standards
 
@@ -75,9 +61,13 @@ Do not add a library, service, microservice, cache, queue, or cloud component so
 
 ## 6. Architecture and technology choices
 
-The initial application baseline is Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, OAuth2 Resource Server, and a modular monolith. Local development uses short-lived JWTs issued after local in-memory user authentication. Local account passwords and the HMAC signing secret must be supplied through environment variables and must never be committed. Production identity is intended to use the organization's Microsoft Entra ID tenant; the API validates Entra-issued access tokens and maps explicitly assigned app roles to application authorities. Do not build a separate production password store unless the user explicitly changes this decision.
+The initial application baseline is Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, OAuth2 Resource Server, and a modular monolith. Local development uses short-lived JWTs issued after local in-memory user authentication. Local account passwords and the HMAC signing secret must be supplied through environment variables and must never be committed.
 
-The Entra profile is prepared at the resource-server configuration level, but tenant registration, frontend MSAL integration, and actual Entra role-claim mapping still require organization-specific configuration. The current code is not yet build/test verified. PostgreSQL is the intended persistence choice but has not yet been added. Kafka, Redis, AWS services, and separate deployable services remain deferred until concrete use cases justify them. Prefer the simplest architecture that satisfies confirmed requirements. Do not split services prematurely.
+Production identity is intended to use the organization's Microsoft Entra ID tenant. The API validates Entra-issued access tokens and maps explicitly assigned app roles to application authorities. Do not build a separate production password store unless the user explicitly changes this decision.
+
+The Entra resource-server profile is prepared, but tenant registration, frontend MSAL integration, and real role-claim mapping still require organization-specific configuration. The local JWT implementation and its tests passed GitHub Actions run #31 (Maven verify; 5 tests, 0 failures).
+
+PostgreSQL is the intended persistence choice but has not yet been added. Kafka, Redis, AWS services, and separate deployable services remain deferred until concrete use cases justify them. Prefer the simplest architecture that satisfies confirmed requirements. Do not split services prematurely.
 
 ## 7. Implementation workflow
 
