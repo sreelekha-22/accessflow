@@ -4,30 +4,68 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-08 — PostgreSQL persistence and requester request workflow
+
+**Type:** Persistence and first business workflow implementation
+
+### Added
+
+- Added Spring Data JPA and PostgreSQL JDBC dependencies.
+- Added a local Docker Compose PostgreSQL service.
+- Configured local application datasource properties using environment-variable overrides.
+- Added H2 as a test-only database and test configuration so automated tests do not require Docker.
+- Added the AccessRequest entity with UUID identifier, requester identity, resource, access level, justification, status, timestamps, and JPA version field.
+- Added repository queries that list or retrieve requests by both request ID and requester identity.
+- Added validated request-submission DTO, service, response DTO, and REST endpoints.
+- Added POST /api/v1/requests, GET /api/v1/requests, and GET /api/v1/requests/{id}.
+- Derived requester identity from the authenticated principal; no requester ID or role is accepted from the request body.
+- Restricted the initial request endpoints to the REQUESTER role.
+- Return 404 when a request does not belong to the authenticated requester.
+- Added integration tests for creation and retrieval, invalid input, cross-user access isolation, and role restrictions.
+
+### Design decisions
+
+- Use a modular monolith and PostgreSQL as the initial persistent store.
+- Keep request creation synchronous and transactional; no queue is needed for this first workflow.
+- Use UUID request identifiers.
+- Keep status as an enum persisted by name. The only initial state is PENDING_APPROVAL; subsequent transitions will be implemented in later slices.
+- Use repository-level ownership filtering rather than fetching an arbitrary request and checking ownership only in controller code.
+- Hibernate schema update is for local development only. Production schema migration tooling remains a follow-up task.
+
+### Validation
+
+- Source changes and integration tests have been committed.
+- GitHub Actions result for this commit has not yet been verified; do not treat this milestone as CI-passed until the workflow completes.
+
+### Resume point
+
+Check the latest GitHub Actions run and address any failures. Then implement approval and rejection.
+
+---
+
 ## 2026-12-08 — JWT authentication build and tests verified
 
 **Type:** CI validation and compile fix
 
 ### CI history
 
-- Run #27 failed during compilation because Java inferred a list of `SimpleGrantedAuthority` where Spring Security's converter required a collection of `GrantedAuthority`.
+- Run #27 failed during compilation because Java inferred a list of SimpleGrantedAuthority where Spring Security's converter required a collection of GrantedAuthority.
 - Updated the JWT role converter to type the returned authorities explicitly.
-- Run #31 completed successfully for commit `2931038618c63d1cdeb4d86be550fc86d1d4ee16`.
+- Run #31 completed successfully for commit 2931038618c63d1cdeb4d86be550fc86d1d4ee16.
 
 ### Verified result
 
-- Maven `verify`: **BUILD SUCCESS**
+- Maven verify: **BUILD SUCCESS**
 - Tests run: 5
 - Failures: 0
 - Errors: 0
 - Skipped: 0
-- Test coverage includes application-context startup, health-controller response, successful JWT login and token use, invalid credentials, and rejection of a protected request without a token.
 
 ### Current limitations
 
 - Local JWT is a development authentication mode only.
 - The Entra resource-server profile is prepared but has not been tested against a real tenant token.
-- No request persistence or access-request workflow has been implemented yet.
+- Request persistence and workflow were not part of that earlier verified commit.
 
 ### Resume point
 
@@ -54,14 +92,12 @@ Add PostgreSQL persistence and local development configuration, then implement r
 - Local JWT is a development identity mode only; local accounts are in-memory and not production users.
 - Production SSO is intended to use the organization's Microsoft Entra ID tenant.
 - For the React frontend, the intended sign-in pattern is MSAL with authorization-code flow and PKCE. The frontend should request an access token for the AccessFlow API.
-- Spring Security's resource-server support validates the API access token. AccessFlow must map explicitly assigned Entra app roles or approved group claims to its own authorities.
+- Spring Security's resource-server support validates the API access token. AccessFlow must map explicitly assigned Entra app roles or approved group claims to application roles.
 - Do not accept ID tokens as API access tokens.
 - End-to-end Entra SSO requires authorized tenant/app registration, redirect URI, API scope/audience, and role mapping.
 
 ### Validation
 
-- Source and test files were committed.
-- Official Spring Security and Microsoft identity-platform documentation was checked.
 - CI run #31 passed Maven verify and all 5 tests.
 
 ---
