@@ -126,7 +126,7 @@ These may become later extensions, but are not implemented or committed scope ye
 
 ## 12. Acceptance criteria for the first vertical slice
 
-Implementation note (2026-12-08): request submission and requester-scoped retrieval have been added to the repository. The current GitHub Actions run must pass before this slice is marked CI-verified.
+Implementation note (2026-12-08): request submission and requester-scoped retrieval have been implemented and GitHub Actions run #58 passed Maven verify with 9 tests and no failures.
 
 - The application can be built and started locally.
 - A request can be submitted with valid data and persisted.
