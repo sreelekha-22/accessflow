@@ -7,9 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +33,14 @@ class AccessRequestIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private AccessRequestRepository repository;
+
+    @BeforeEach
+    void clearRequests() {
+        repository.deleteAll();
+    }
+
     @Test
     void requesterCanSubmitAndRetrieveTheirPersistedRequest() throws Exception {
         String token = loginAndGetToken("requester", "unit-test-requester-value");
@@ -55,10 +62,7 @@ class AccessRequestIntegrationTest {
                 .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"))
                 .andReturn();
 
-        String response = created.getResponse().getContentAsString();
-        Matcher matcher = Pattern.compile(""id"\\s*:\\s*"([^"]+)"").matcher(response);
-        org.junit.jupiter.api.Assertions.assertTrue(matcher.find());
-        String requestId = matcher.group(1);
+        String requestId = extractJsonString(created.getResponse().getContentAsString(), "id");
 
         mockMvc.perform(get("/api/v1/requests/" + requestId)
                         .header("Authorization", "Bearer " + token))
@@ -107,11 +111,9 @@ class AccessRequestIntegrationTest {
                 .andExpect(status().isCreated())
                 .andReturn();
 
-        Matcher matcher = Pattern.compile(""id"\\s*:\\s*"([^"]+)"")
-                .matcher(created.getResponse().getContentAsString());
-        org.junit.jupiter.api.Assertions.assertTrue(matcher.find());
+        String requestId = extractJsonString(created.getResponse().getContentAsString(), "id");
 
-        mockMvc.perform(get("/api/v1/requests/" + matcher.group(1))
+        mockMvc.perform(get("/api/v1/requests/" + requestId)
                         .header("Authorization", "Bearer " + otherToken))
                 .andExpect(status().isNotFound());
     }
@@ -142,9 +144,19 @@ class AccessRequestIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        Matcher matcher = Pattern.compile(""accessToken"\\s*:\\s*"([^"]+)"")
-                .matcher(result.getResponse().getContentAsString());
-        org.junit.jupiter.api.Assertions.assertTrue(matcher.find());
-        return matcher.group(1);
+        return extractJsonString(result.getResponse().getContentAsString(), "accessToken");
+    }
+    private String extractJsonString(String json, String field) {
+        String marker = "\\\"" + field + "\\\":\\\"";
+        int start = json.indexOf(marker);
+        if (start < 0) {
+            throw new AssertionError("Missing JSON field: " + field);
+        }
+        start += marker.length();
+        int end = json.indexOf('\\\"', start);
+        if (end <= start) {
+            throw new AssertionError("Missing JSON string value: " + field);
+        }
+        return json.substring(start, end);
     }
 }
