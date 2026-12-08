@@ -103,8 +103,8 @@ Selected application baseline:
 - Maven
 - Spring MVC
 - Modular monolith for the first complete workflow
-- PostgreSQL intended for persistence; not yet configured
-- Automated tests for business rules and persistence
+- PostgreSQL with Spring Data JPA configured for local development; production migrations pending
+- Automated tests for request validation, persistence, retrieval, requester ownership, and role authorization
 
 Redis, Kafka, AWS services, and separate deployable services are deferred until justified by a concrete requirement.
 
@@ -125,6 +125,8 @@ Redis, Kafka, AWS services, and separate deployable services are deferred until 
 These may become later extensions, but are not implemented or committed scope yet.
 
 ## 12. Acceptance criteria for the first vertical slice
+
+Implementation note (2026-12-08): request submission and requester-scoped retrieval have been added to the repository. The current GitHub Actions run must pass before this slice is marked CI-verified.
 
 - The application can be built and started locally.
 - A request can be submitted with valid data and persisted.
