@@ -49,7 +49,7 @@ class AuthControllerIntegrationTest {
                 .andReturn();
 
         String response = loginResult.getResponse().getContentAsString();
-        Matcher matcher = Pattern.compile("\\\"accessToken\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+        Matcher matcher = Pattern.compile("\"accessToken\"\\s*:\\s*\"([^\"]+)\"")
                 .matcher(response);
         assertTrue(matcher.find(), "Login response should contain an access token");
         String token = matcher.group(1);
