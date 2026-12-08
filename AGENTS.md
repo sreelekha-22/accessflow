@@ -75,9 +75,9 @@ Do not add a library, service, microservice, cache, queue, or cloud component so
 
 ## 6. Architecture and technology choices
 
-The discussed direction includes Java / Spring Boot, Kafka, Redis, and AWS. Treat these as intended technology direction, not proof of existing implementation.
+The initial application baseline is Java 21, Spring Boot 4.2.0, Maven, Spring MVC, and a modular monolith. These are now configured in the repository build files. The current code is only an application skeleton plus a health endpoint; the access-request workflow is not yet implemented.
 
-Verify and document exact language/runtime versions, build tool, persistence choice, service boundaries, event contracts, AWS services, and deployment model before relying on them. Prefer the simplest architecture that satisfies the confirmed requirements. Do not split services prematurely.
+PostgreSQL is the intended persistence choice but has not yet been added. Kafka, Redis, AWS services, and separate deployable services remain deferred until concrete use cases justify them. Prefer the simplest architecture that satisfies confirmed requirements. Do not split services prematurely.
 
 ## 7. Implementation workflow
 
@@ -113,4 +113,4 @@ A lesson list ending does not mean the project is complete. Perform a project-sp
 - **GitHub:** actual source code, tests, configuration, implementation decisions, commit history, and implementation progress.
 - **Notion:** learning coverage, conceptual explanations, interview preparation, and learning checklists.
 
-Keep the two aligned where useful, but do not treat a Notion lesson as evidence that code exists or a GitHub commit as evidence that a concept has been studied.
+Keep the two aligned where useful, but do not treat a Notion lesson as evidence that code exists or a GitHub commit as evidence of implementation.
