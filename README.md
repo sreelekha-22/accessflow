@@ -4,14 +4,15 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 
 ## Current implementation
 
-The repository now contains:
+The repository contains:
 - Java 21 / Spring Boot 4.2.0 application skeleton
 - Public health endpoint
 - Local JWT login and Bearer-token validation
 - Local development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN
 - Prepared Microsoft Entra ID JWT resource-server profile
+- CI coverage for application startup, health endpoint, JWT login, invalid credentials, and protected endpoint behavior
 
-The access-request workflow, persistence, approval, fulfillment, and audit history are not implemented yet. JWT authentication code has been committed, but the Maven build and tests have not yet been verified.
+The request-management workflow, persistence, approval, fulfillment, and audit history are not implemented yet.
 
 ## Technology
 
