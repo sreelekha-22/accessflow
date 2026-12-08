@@ -4,6 +4,30 @@ This file records implementation milestones, decisions, validation results, and 
 
 ---
 
+## 2026-12-08 — CI workflow and framework baseline recorded
+
+**Type:** Build and project configuration
+
+### Changes
+
+- Added a GitHub Actions workflow at .github/workflows/maven.yml to run Maven verify on pushes and pull requests targeting main.
+- Updated the project requirements and engineering instructions to record Java 21 and Spring Boot 4.2.0 as the selected initial baseline.
+- Updated README and project status to reflect the actual application skeleton and build commands.
+
+### Validation
+
+- The workflow file is present in the repository.
+- The GitHub Actions runs endpoint currently reports zero workflow runs.
+- Java 21 is installed in the available shell, but Maven is not installed.
+- Shell access to GitHub failed due to DNS resolution, so local clone/build validation was unavailable.
+- Build and tests remain unverified.
+
+### Resume point
+
+Check GitHub Actions for the first Maven verification result. Then confirm the authentication approach and implement the persistence-backed request submission/retrieval slice.
+
+---
+
 ## 2026-12-08 — Spring Boot application skeleton
 
 **Type:** Initial application code
@@ -29,7 +53,7 @@ This file records implementation milestones, decisions, validation results, and 
 - Java 21 is available in the current shell.
 - Maven is not installed in the current shell.
 - Shell access to GitHub could not resolve github.com, so the repository could not be cloned for a local Maven build.
-- Tests have been authored but have **not** been executed. No passing build is claimed.
+- Tests have been authored but have not been executed. No passing build is claimed.
 
 ### Resume point
 
