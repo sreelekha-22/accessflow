@@ -6,11 +6,11 @@
 
 ## Current state
 
-**Phase:** Local authentication and first persistence-backed requester workflow implemented; CI verification pending for this milestone.
+**Phase:** Local authentication and the first persistence-backed requester workflow are implemented and CI-verified.
 
-The repository contains a Spring Boot modular monolith, local JWT authentication, PostgreSQL/JPA persistence configuration, and request submission/retrieval endpoints. The latest request workflow code has been committed; its GitHub Actions result must be checked before calling it CI-verified.
+The application is a Spring Boot modular monolith with local JWT authentication, PostgreSQL/JPA persistence, Docker-based local database setup, and requester-scoped request submission/retrieval.
 
-## Implemented in source
+## Implemented and verified
 
 - [x] GitHub repository and write access verified.
 - [x] Persistent engineering instructions and resume mechanism added.
@@ -18,7 +18,7 @@ The repository contains a Spring Boot modular monolith, local JWT authentication
 - [x] Java 21 / Spring Boot 4.2.0 / Maven project configured.
 - [x] Stateless local JWT login and Bearer-token validation.
 - [x] Local in-memory development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN.
-- [x] Authenticated identity endpoint: GET /api/v1/auth/me.
+- [x] Authenticated identity endpoint: GET /api/v1/auth/me; only application roles are exposed.
 - [x] Local passwords and JWT signing secret supplied through environment variables.
 - [x] Microsoft Entra issuer/audience resource-server profile prepared.
 - [x] PostgreSQL JDBC driver and Spring Data JPA dependencies added.
@@ -28,8 +28,8 @@ The repository contains a Spring Boot modular monolith, local JWT authentication
 - [x] Request starts in PENDING_APPROVAL and stores timestamps.
 - [x] Request list and detail retrieval are scoped to the authenticated requester.
 - [x] Backend restricts request endpoints to the REQUESTER role.
-- [x] Integration tests added for submission, persistence/retrieval, validation, ownership isolation, and role authorization.
-- [ ] Latest GitHub Actions run for the persistence/request workflow confirmed successful.
+- [x] Integration tests cover submission, persistence/retrieval, validation, ownership isolation, and role authorization.
+- [x] GitHub Actions Maven verify passed: run #58, 9 tests, 0 failures, 0 errors, 0 skipped.
 
 ## Not yet implemented
 
@@ -46,7 +46,7 @@ The repository contains a Spring Boot modular monolith, local JWT authentication
 
 | Mode | Current status |
 |---|---|
-| Local JWT | Implemented; earlier CI run #31 passed |
+| Local JWT | Implemented and CI-verified |
 | Local users | In-memory, environment-supplied passwords, BCrypt |
 | JWT claims | Subject, issuer, issue/expiry timestamps, roles |
 | Token algorithm | HS256 for local-only token issuance |
@@ -72,20 +72,31 @@ Production schema migrations are not yet configured. Do not use Hibernate auto-u
 
 ## CI verification
 
-The earlier authentication-only commit passed GitHub Actions run #31: Maven verify, 5 tests, 0 failures, 0 errors, 0 skipped. That result does not verify the new persistence/request workflow. Check the latest workflow run before reporting the current milestone as passed.
+GitHub Actions run **#58** passed for commit **ee32353c149a07ee44b9bee0cc16f4fb4d3a0773**.
+
+- Maven verify: **BUILD SUCCESS**
+- Tests run: 9
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Test classes: application context, health controller, access-request integration, JWT authentication integration
+
+The workflow run is available at:
+https://github.com/sreelekha-22/accessflow/actions/runs/48052635193
+
+Earlier runs exposed missing JPA dependencies, a test parsing issue, the Spring Security 7 bearer-factor authority appearing in the current-user response, and a test that conflated role denial with request ownership. These were corrected before run #58 passed.
 
 ## Next implementation tasks
 
-1. Verify CI for the PostgreSQL/JPA and requester request slice; fix any build/test failures.
-2. Add approval and rejection with approver authorization and mandatory rejection reason.
-3. Add requester cancellation and IT fulfillment with role enforcement.
-4. Add transactional audit history and concurrency-safe state transitions.
-5. Add versioned database migrations and production schema validation.
-6. Complete Entra app-role mapping when the organization's intended role configuration is available.
+1. Implement approval and rejection with approver authorization, mandatory rejection reason, and valid-state checks.
+2. Add requester cancellation and IT fulfillment with role enforcement.
+3. Add transactional audit history and concurrency-safe state transitions.
+4. Add versioned database migrations and production schema validation.
+5. Complete Entra app-role mapping when the organization's intended role configuration is available.
 
 ## Current resume point
 
-**Resume by checking/fixing the current CI run. Then implement approval/rejection as the next workflow slice.**
+**Resume at approval/rejection workflow design and implementation.** Inspect current source and tests before extending the state machine.
 
 ## Milestone history
 
@@ -94,4 +105,5 @@ The earlier authentication-only commit passed GitHub Actions run #31: Maven veri
 - 2026-12-08 — Java 21 / Spring Boot application skeleton and health endpoint added.
 - 2026-12-08 — Local JWT login, Bearer-token validation, current-user endpoint, tests, and Entra resource-server profile added.
 - 2026-12-08 — GitHub Actions run #31 passed for authentication baseline.
-- 2026-12-08 — PostgreSQL/JPA persistence, Docker Compose, requester submission/retrieval, role/ownership checks, and integration tests committed; latest CI result pending.
+- 2026-12-08 — PostgreSQL/JPA persistence, Docker Compose, requester submission/retrieval, role/ownership checks, and integration tests implemented.
+- 2026-12-08 — GitHub Actions run #58 passed: Maven verify, 9 tests, 0 failures.
