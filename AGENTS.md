@@ -41,7 +41,7 @@ Local development uses short-lived JWTs issued after local in-memory user authen
 
 Production identity is intended to use Microsoft Entra ID. The API validates Entra access tokens for the AccessFlow API and maps explicitly assigned app roles to application authorities. Do not introduce a production password store.
 
-PostgreSQL/JPA persistence and Docker Compose are implemented. H2 is used for automated integration tests. Hibernate schema update is local-only; production migrations are not configured yet.
+PostgreSQL/JPA persistence and Docker Compose are implemented. Flyway V1/V2 migrations run on startup and Hibernate uses schema validation. H2 tests and a PostgreSQL 16.16 migration smoke test are CI-verified. Legacy-schema baseline adoption still requires an operational rehearsal before production.
 
 Kafka, Redis, AWS, and separate deployable services remain deferred until a concrete implemented use case justifies them. Do not split services prematurely.
 
@@ -57,7 +57,7 @@ Implemented and CI-verified source workflows:
 CI run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
-- Production database migrations and schema validation.
+- Production Entra/MSAL end-to-end configuration.
 - Approver assignment/routing.
 - Production database migrations.
 - End-to-end Entra/MSAL setup.
