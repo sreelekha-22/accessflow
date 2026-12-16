@@ -128,6 +128,24 @@ class AccessRequestIntegrationTest {
     }
 
 
+
+    @Test
+    void approverCanSeePendingQueueButRequesterCannot() throws Exception {
+        createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(get("/api/v1/requests/pending-approval")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].status").value("PENDING_APPROVAL"));
+
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        mockMvc.perform(get("/api/v1/requests/pending-approval")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isForbidden());
+    }
+
     @Test
     void approverCanApprovePendingRequest() throws Exception {
         String requestId = createRequest();
