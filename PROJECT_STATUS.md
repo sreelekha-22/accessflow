@@ -112,8 +112,10 @@ Flyway/PostgreSQL verification — run #123:
 - Tests run: 25; failures: 0; errors: 0; skipped: 0
 - H2 integration tests and fresh PostgreSQL 16.16 migrations passed.
 - Both migrations applied; Hibernate schema validation passed.
-- Commit: 4450ae2d8f206239d79ecfd44a69b8ce3a996fe9
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49763570309
+- A separate legacy-schema test baselined an existing PostgreSQL schema at version 1 and successfully applied V2.
+- Latest run #132: Maven verify BUILD SUCCESS; 26 tests, 0 failures, 0 errors, 0 skipped.
+- Commit: 7d6cc23c9fe41c1be182720ab109d1e77e9d244f
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49763958087
 
 ## Next tasks
 
