@@ -12,6 +12,20 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: accessflow
+          POSTGRES_USER: accessflow
+          POSTGRES_PASSWORD: accessflow-local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U accessflow -d accessflow"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,5 +37,5 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Verify build and tests
-        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Verify build, H2 tests, and PostgreSQL migrations
+        run: mvn --batch-mode --no-transfer-progress verify -Daccessflow.postgres-tests=true
