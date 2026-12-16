@@ -15,6 +15,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.accessflow.requests.AccessRequest;
@@ -38,6 +41,9 @@ class AccessRequestIntegrationTest {
 
     @Autowired
     private AccessRequestRepository repository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void clearRequests() {
@@ -374,6 +380,65 @@ class AccessRequestIntegrationTest {
         mockMvc.perform(get("/api/v1/requests/" + anotherUsersRequest.getId() + "/audit")
                         .header("Authorization", "Bearer " + requesterToken))
                 .andExpect(status().isNotFound());
+    }
+
+
+    @Test
+    void concurrentApproveAndRejectAllowOnlyOneStateTransition() throws Exception {
+        AccessRequest persisted = repository.saveAndFlush(AccessRequest.submit(
+                "concurrency-requester", "Payroll Portal", "READ",
+                "Need payroll reports for assigned work."));
+        UUID requestId = persisted.getId();
+        CyclicBarrier bothTransactionsLoaded = new CyclicBarrier(2);
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Future<String> approval = executor.submit(
+                    () -> attemptConcurrentDecision(requestId, bothTransactionsLoaded, true));
+            Future<String> rejection = executor.submit(
+                    () -> attemptConcurrentDecision(requestId, bothTransactionsLoaded, false));
+
+            String approvalResult = approval.get(20, TimeUnit.SECONDS);
+            String rejectionResult = rejection.get(20, TimeUnit.SECONDS);
+
+            long successes = java.util.stream.Stream.of(approvalResult, rejectionResult)
+                    .filter("SUCCESS"::equals).count();
+            long conflicts = java.util.stream.Stream.of(approvalResult, rejectionResult)
+                    .filter("CONFLICT"::equals).count();
+
+            org.junit.jupiter.api.Assertions.assertEquals(1, successes);
+            org.junit.jupiter.api.Assertions.assertEquals(1, conflicts);
+            AccessRequest finalRequest = repository.findById(requestId).orElseThrow();
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    finalRequest.getStatus() == com.accessflow.requests.AccessRequestStatus.APPROVED
+                            || finalRequest.getStatus() == com.accessflow.requests.AccessRequestStatus.REJECTED);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private String attemptConcurrentDecision(UUID requestId, CyclicBarrier barrier, boolean approve) {
+        try {
+            TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+            transaction.executeWithoutResult(status -> {
+                AccessRequest loaded = repository.findById(requestId).orElseThrow();
+                try {
+                    barrier.await(10, TimeUnit.SECONDS);
+                } catch (Exception exception) {
+                    throw new IllegalStateException("Concurrent test synchronization failed", exception);
+                }
+
+                if (approve) {
+                    loaded.approve("concurrent-approver");
+                } else {
+                    loaded.reject("concurrent-approver", "Competing concurrent decision.");
+                }
+                repository.saveAndFlush(loaded);
+            });
+            return "SUCCESS";
+        } catch (OptimisticLockingFailureException exception) {
+            return "CONFLICT";
+        }
     }
 
     private String createRequest() throws Exception {
