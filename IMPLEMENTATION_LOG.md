@@ -4,6 +4,38 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-16 — Initial React frontend and API integration
+
+**Type:** User interface and frontend build pipeline
+
+### Added
+
+- Added a React 19 + TypeScript + Vite application in `frontend/`.
+- Added local JWT sign-in against `POST /api/v1/auth/token` and identity/role loading through `GET /api/v1/auth/me`.
+- Added role-aware navigation for REQUESTER, APPROVER, and IT_FULFILLER.
+- Added requester UI for request submission, own-request list, pending cancellation, and audit history.
+- Added approver UI for pending queue, approval, and rejection with a mandatory reason field.
+- Added IT fulfiller UI for approved queue and fulfillment action.
+- Added Vite development proxy from `/api` to the Spring Boot API on port 8080.
+- Added a dedicated GitHub Actions workflow for strict TypeScript checking and Vite production build.
+- Fixed type-only imports for verbatim module syntax, Spring ProblemDetail error parsing, failed-login token cleanup, and Vite client type declarations.
+
+### Security boundary
+
+- This UI currently uses the local development JWT flow and browser localStorage. It is not a production authentication/storage recommendation.
+- Production Entra/MSAL integration remains pending tenant configuration and a deliberate token-storage/hosting design.
+- API authorization remains enforced by Spring Security; hiding navigation is not treated as an authorization boundary.
+
+### Validation
+
+- Frontend CI has been added; record the first completed workflow result after it runs.
+
+### Resume point
+
+Confirm frontend build in GitHub Actions, then add automated component/API tests and accessibility coverage.
+
+---
+
 ## 2026-12-16 — Versioned database migrations and PostgreSQL verification
 
 **Type:** Database schema lifecycle and deployment readiness
