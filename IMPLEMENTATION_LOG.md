@@ -4,6 +4,34 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-16 — Versioned database migrations and PostgreSQL verification
+
+**Type:** Database schema lifecycle and deployment readiness
+
+### Added
+
+- Added Flyway V1 to create the core access_requests table and its requester/status queue indexes.
+- Added Flyway V2 to add fulfillment metadata, create access_request_audit, and add the audit lookup index.
+- Added the Spring Boot 4 spring-boot-starter-flyway and PostgreSQL Flyway database module.
+- Replaced Hibernate schema auto-update with ddl-auto=validate.
+- Configured baseline-on-migrate at version 1 so an existing pre-Flyway schema can baseline and receive the additive V2 migration. This legacy adoption path still requires a rehearsed backup/restore and schema check before production.
+- Added H2 Flyway migration coverage and a PostgreSQL 16.16 CI service.
+- Added a conditional PostgreSQL migration integration test; it verifies both expected tables, Flyway version 2, and Hibernate schema validation.
+
+### Validation
+
+- Initial CI attempts exposed missing Spring Boot 4 Flyway auto-configuration (bare flyway-core is insufficient) and then an H2 driver override in the PostgreSQL test profile. Both were corrected.
+- GitHub Actions run #123 passed for commit 4450ae2d8f206239d79ecfd44a69b8ce3a996fe9.
+- Maven verify: BUILD SUCCESS; 25 tests, 0 failures, 0 errors, 0 skipped.
+- H2 migrations passed; PostgreSQL 16.16 applied both migrations successfully and Hibernate schema validation passed.
+- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49763570309.
+
+### Resume point
+
+Review and rehearse the legacy database baseline/adoption procedure, then decide whether approver assignment/routing is required by the MVP.
+
+---
+
 ## 2026-12-16 — Optimistic concurrency integration test
 
 **Type:** Reliability and concurrent state transition verification
