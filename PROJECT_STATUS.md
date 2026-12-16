@@ -6,7 +6,21 @@
 
 ## Current state
 
-**Phase:** Core request lifecycle, audit, concurrency protection, and versioned database migrations are implemented and CI-verified.
+**Phase:** Backend request lifecycle, audit, concurrency protection, and database migrations are CI-verified. Initial React frontend is implemented; frontend CI verification is in progress.
+
+## Frontend — implemented, build verification pending
+
+- [x] Added React 19, TypeScript, and Vite application under `frontend/`.
+- [x] Added local JWT sign-in using the existing `POST /api/v1/auth/token` contract and session identity from `GET /api/v1/auth/me`.
+- [x] Added role-aware requester, approver, and IT fulfiller navigation.
+- [x] Added requester request submission, list, cancellation, and audit-history views.
+- [x] Added approver pending queue with approve/reject and required rejection reason.
+- [x] Added IT fulfillment queue and mark-fulfilled action.
+- [x] Added Vite development proxy to the Spring Boot API.
+- [x] Added a dedicated GitHub Actions frontend build workflow.
+- [ ] Confirm strict TypeScript and Vite production build in CI.
+- [ ] Add automated frontend component/API tests and accessibility checks.
+- [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
 
@@ -119,13 +133,15 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Implement approver assignment/routing only if the MVP requires it.
-2. Complete Entra configuration when tenant/app-registration details are available.
-3. Consider database-level audit immutability, auditor access, and retention policy before production.
+1. Confirm the frontend CI build; fix any TypeScript/build errors.
+2. Add frontend component/API tests and improve keyboard/accessibility coverage.
+3. Decide whether approver assignment/routing is needed by the MVP.
+4. Complete Entra/MSAL configuration when tenant/app-registration details are available.
+5. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-Review and rehearse the legacy database baseline/adoption procedure before production; do not reimplement completed workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend scaffold and role-specific workflow screens are committed. First confirm the frontend GitHub Actions build, then add focused frontend tests and harden interaction/error states. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
