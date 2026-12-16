@@ -75,7 +75,7 @@ Record request ID, action, previous/resulting status, actor identity and role, t
 
 ## 9. Initial technical direction
 
-Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, modular monolith, PostgreSQL/JPA. H2 is used for integration tests. Production database migrations remain to be added. Kafka, Redis, AWS, notifications, and separate deployables are deferred until justified.
+Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, modular monolith, PostgreSQL/JPA, and Flyway migrations with Hibernate schema validation. H2 is used for integration tests; CI also verifies fresh PostgreSQL 16.16 migrations. Legacy database baseline adoption requires an operational rehearsal. Kafka, Redis, AWS, notifications, and separate deployables are deferred until justified.
 
 ## 10. Explicit non-goals
 
@@ -105,5 +105,4 @@ Implemented and CI-verified:
 GitHub Actions run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
-- Dedicated concurrency integration test.
-- Production database migrations and Entra tenant/MSAL integration.
+- Entra tenant/MSAL integration.
