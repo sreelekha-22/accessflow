@@ -57,10 +57,10 @@ Implemented and CI-verified source workflows:
 CI run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
+- Frontend build verification and automated component/API tests.
 - Production Entra/MSAL end-to-end configuration.
-- Approver assignment/routing.
-- Production database migrations.
-- End-to-end Entra/MSAL setup.
+- Approver assignment/routing if required by the MVP.
+- Production audit hardening and operational rehearsal of legacy-schema adoption.
 
 Check PROJECT_STATUS.md and CI for the latest verified state.
 
