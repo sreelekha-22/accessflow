@@ -6,7 +6,7 @@
 
 ## Current state
 
-**Phase:** Backend request lifecycle, audit, concurrency protection, and database migrations are CI-verified. Initial React frontend is implemented; frontend CI verification is in progress.
+**Phase:** Backend request lifecycle, audit, concurrency protection, and database migrations are CI-verified. Initial React frontend production build is also CI-verified.
 
 ## Frontend — implemented, build verification pending
 
@@ -18,7 +18,7 @@
 - [x] Added IT fulfillment queue and mark-fulfilled action.
 - [x] Added Vite development proxy to the Spring Boot API.
 - [x] Added a dedicated GitHub Actions frontend build workflow.
-- [ ] Confirm strict TypeScript and Vite production build in CI.
+- [x] Strict TypeScript and Vite production build passed Frontend CI run #3 (Node.js 22; 68 packages installed; build completed successfully).
 - [ ] Add automated frontend component/API tests and accessibility checks.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
@@ -95,6 +95,12 @@ Audit history is currently exposed to the owning requester. No separate administ
 - Approver queue is shared by all APPROVER users; assignment/routing is not implemented.
 - Production Entra tenant configuration, app-role mapping, frontend MSAL integration, and real-token test remain pending.
 
+## Frontend CI verification
+
+- Frontend CI run #3 passed: Node.js 22, dependency installation, `tsc -b`, and Vite production build.
+- Build output: Vite 7.1.12, production bundle completed successfully.
+- https://github.com/sreelekha-22/accessflow/actions/runs/49846437933
+
 ## CI verification history
 
 Requester workflow — run #58:
@@ -133,15 +139,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Confirm the frontend CI build; fix any TypeScript/build errors.
-2. Add frontend component/API tests and improve keyboard/accessibility coverage.
-3. Decide whether approver assignment/routing is needed by the MVP.
-4. Complete Entra/MSAL configuration when tenant/app-registration details are available.
-5. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
+1. Add frontend component/API tests and improve keyboard/accessibility coverage.
+2. Decide whether approver assignment/routing is needed by the MVP.
+3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
+4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend scaffold and role-specific workflow screens are committed. First confirm the frontend GitHub Actions build, then add focused frontend tests and harden interaction/error states. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend scaffold and role-specific workflow screens are committed and the strict TypeScript/Vite build passed Frontend CI run #3. Next add focused frontend tests and harden interaction/error states. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
