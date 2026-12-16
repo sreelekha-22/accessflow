@@ -6,7 +6,7 @@
 
 ## Current state
 
-**Phase:** Requester workflow is CI-verified. Approver queue and approve/reject workflow are implemented; latest CI verification is in progress.
+**Phase:** Requester and approver workflows are implemented and CI-verified.
 
 ## Implemented and previously verified
 
@@ -33,7 +33,7 @@
 - [x] Repeated/invalid decisions return HTTP 409.
 - [x] Added JPA optimistic version field (already present) and API handling for optimistic-lock conflicts.
 - [x] Added integration tests for approval, rejection, invalid reason, role restrictions, queue access, and repeated decisions.
-- [ ] Latest GitHub Actions run #75 for this slice confirmed successful.
+- [x] GitHub Actions run #81 passed: 15 tests, 0 failures, 0 errors, 0 skipped.
 
 ## Not yet implemented
 
@@ -88,28 +88,37 @@ Production SSO is intended to use Microsoft Entra ID. The API resource-server pr
 
 The requester workflow passed GitHub Actions run #58: Maven verify, 9 tests, 0 failures, 0 errors, 0 skipped.
 
-The approval/rejection implementation is committed. Latest workflow run #75 is:
-https://github.com/sreelekha-22/accessflow/actions/runs/49746246726
+The approval/rejection implementation passed GitHub Actions run #81 for commit 1f85599de481b31c43c0c249d4add7b3428ce220.
 
-Do not mark this milestone CI-verified until that run completes successfully.
+- Maven verify: BUILD SUCCESS
+- Tests run: 15
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- AccessRequestIntegrationTest: 10 tests
+
+Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49746505326
+
+The first approval workflow run exposed an illegal escape in the JWT property placeholder; this was corrected before run #81 passed.
 
 ## Next tasks
 
-1. Confirm and fix CI for the approval/rejection slice.
-2. Implement requester cancellation and IT fulfillment.
-3. Add transactional append-only audit history for every successful transition.
-4. Add a dedicated optimistic-concurrency integration test.
-5. Add production database migrations and schema validation.
+1. Implement requester cancellation and IT fulfillment.
+2. Add transactional append-only audit history for every successful transition.
+3. Add a dedicated optimistic-concurrency integration test.
+4. Add production database migrations and schema validation.
+5. Implement approver assignment/routing if required by the agreed MVP.
 6. Implement approver assignment/routing if required by the agreed MVP.
 7. Complete Entra configuration when tenant/app-registration details are available.
 
 ## Resume point
 
-**Check run #75 first. Then implement requester cancellation and IT fulfillment with role checks and state-transition tests.**
+**Implement requester cancellation and IT fulfillment with role checks, state-transition tests, and transactional audit coverage.**
 
 ## Milestone history
 
 - 2026-12-07 — Repository documentation scaffold created.
 - 2026-12-08 — Java 21 / Spring Boot app, local JWT, PostgreSQL/JPA and requester workflow added.
 - 2026-12-08 — GitHub Actions run #58 passed: requester workflow, 9 tests.
-- 2026-12-16 — Approver queue, approval/rejection, reviewer metadata, rejection reason validation, and transition checks implemented; CI pending.
+- 2026-12-16 — Approver queue, approval/rejection, reviewer metadata, rejection reason validation, and transition checks implemented.
+- 2026-12-16 — GitHub Actions run #81 passed: Maven verify, 15 tests, 0 failures.
