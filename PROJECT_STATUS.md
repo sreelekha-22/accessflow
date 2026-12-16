@@ -94,28 +94,29 @@ Approver workflow — run #81:
 - Commit: 1f85599de481b31c43c0c249d4add7b3428ce220.
 - https://github.com/sreelekha-22/accessflow/actions/runs/49746505326
 
-The cancellation/fulfillment/audit implementation passed GitHub Actions run #101 for commit 80c8051b3a83ee10c6570b008d468d20ae7c582c.
+The cancellation/fulfillment/audit implementation passed GitHub Actions run #101 (23 tests, 0 failures).
+
+The dedicated concurrency test also passed GitHub Actions run #108 for commit 786c52f8e0281574e5a81c3f1c05b0e8fdd85812:
 
 - Maven verify: BUILD SUCCESS
-- Tests run: 23
+- Tests run: 24
 - Failures: 0
 - Errors: 0
 - Skipped: 0
-- AccessRequestIntegrationTest: 18 tests
+- AccessRequestIntegrationTest: 19 tests
 
-Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49762087110
+Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49762468662
 
 ## Next tasks
 
-1. Add a dedicated optimistic-concurrency integration test using two transactions.
-2. Add production database migrations and schema validation.
-3. Implement approver assignment/routing only if the MVP requires it.
-4. Complete Entra configuration when tenant/app-registration details are available.
-5. Consider database-level audit immutability, auditor access, and retention policy before production.
+1. Add production database migrations and schema validation.
+2. Implement approver assignment/routing only if the MVP requires it.
+3. Complete Entra configuration when tenant/app-registration details are available.
+4. Consider database-level audit immutability, auditor access, and retention policy before production.
 
 ## Resume point
 
-Add a dedicated optimistic-concurrency integration test; do not reimplement completed workflows.
+Add production database migrations and schema validation; do not reimplement completed workflows.
 
 ## Milestone history
 
