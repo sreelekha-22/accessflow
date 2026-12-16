@@ -57,7 +57,7 @@ Implemented and CI-verified source workflows:
 CI run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
-- Explicit concurrency integration test using two simultaneous transactions.
+- Production database migrations and schema validation.
 - Approver assignment/routing.
 - Production database migrations.
 - End-to-end Entra/MSAL setup.
