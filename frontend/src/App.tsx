@@ -1,15 +1,7 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import {
-  AccessRequest,
-  AuditEvent,
-  authApi,
-  CurrentUser,
-  getAccessToken,
-  requestApi,
-  RequestStatus,
-  Role,
-  setAccessToken
-} from "./api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { authApi, getAccessToken, requestApi, setAccessToken } from "./api";
+import type { AccessRequest, AuditEvent, CurrentUser, RequestStatus, Role } from "./api";
 
 type View = "my-requests" | "new-request" | "approvals" | "fulfillment";
 type Notice = { kind: "success" | "error"; message: string } | null;
@@ -163,8 +155,13 @@ function App() {
   async function login(username: string, password: string) {
     const result = await authApi.login(username, password);
     setAccessToken(result.accessToken);
-    const current = await establishSession();
-    setNotice({ kind: "success", message: `Signed in as ${current.username}.` });
+    try {
+      const current = await establishSession();
+      setNotice({ kind: "success", message: `Signed in as ${current.username}.` });
+    } catch (error) {
+      setAccessToken(null);
+      throw error;
+    }
   }
 
   function logout() {
