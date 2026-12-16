@@ -19,6 +19,25 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 
 Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81. The cancellation, fulfillment, audit, and concurrent-transition implementation passed GitHub Actions run #108: 24 tests, 0 failures, 0 errors, 0 skipped. See [the workflow run](https://github.com/sreelekha-22/accessflow/actions/runs/49762468662).
 
+## Frontend
+
+A React 19 + TypeScript + Vite frontend is available in `frontend/`. It currently supports local JWT sign-in, role-aware navigation, requester submission/tracking/cancellation/audit history, approver decisions, and IT fulfillment.
+
+Run the API and PostgreSQL as described above, then in a second terminal:
+
+    cd frontend
+    npm install
+    npm run dev
+
+Open http://localhost:5173. The Vite development server proxies `/api` requests to the Spring Boot server at http://localhost:8080. Configure `VITE_API_BASE_URL` only when the API is hosted at a different origin; production hosting must also configure HTTPS, restrictive origins, and appropriate token storage. The current browser token storage is intended for this local development UI, not a production SSO deployment.
+
+Frontend production build:
+
+    cd frontend
+    npm run build
+
+GitHub Actions runs the frontend TypeScript/build check when frontend files change.
+
 ## Technology
 
 - Java 21, Spring Boot 4.2.0, Maven
