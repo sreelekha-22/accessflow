@@ -14,7 +14,7 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 - Optimistic locking on access requests
 - Prepared Microsoft Entra ID JWT resource-server profile
 
-Requester workflow and PostgreSQL/JPA test configuration passed CI in run #58. The approval/rejection slice is implemented; its latest CI run is still being verified. Cancellation, IT fulfillment, and audit history are not implemented yet.
+Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81: 15 tests, 0 failures, 0 errors, 0 skipped. Cancellation, IT fulfillment, and audit history are not implemented yet.
 
 ## Technology
 
