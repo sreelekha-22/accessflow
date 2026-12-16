@@ -1,139 +1,102 @@
 # AccessFlow — MVP Requirements
 
-**Status:** Designed baseline for implementation; not evidence of an existing production workflow.  
-**Version:** 0.1  
-**Date:** 2026-12-08
+**Status:** Workflow baseline for implementation; not evidence of production deployment.  
+**Version:** 0.2  
+**Date:** 2026-12-16
 
 ## 1. Purpose
 
-Provide an internal workflow for employees to request access to an internal system or resource, obtain an approval decision, and track IT fulfillment. Important state changes must be traceable.
-
-This is a deliberately limited first vertical slice. It is not intended to reproduce every enterprise IAM capability.
+Provide an internal workflow for employees to request access to an internal system/resource, obtain an approval decision, and track IT fulfillment. Important state changes must be traceable.
 
 ## 2. Actors
 
 | Actor | Responsibility |
 |---|---|
-| Requester | Creates a request and views their own requests |
-| Approver | Reviews requests assigned to them and approves or rejects them |
+| Requester | Creates requests, views own requests, cancels eligible pending requests |
+| Approver | Reviews pending requests and approves or rejects them |
 | IT fulfiller | Fulfills approved requests and records completion |
-| Administrator | Maintains system/resource options and manages operational configuration |
+| Administrator | Maintains system/resource options and operational configuration |
 
-For the initial implementation, these are application roles. Enterprise SSO, HR directory integration, and automatic manager discovery are out of scope until separately specified.
+These are application roles. Production SSO is intended to use Microsoft Entra ID app roles.
 
 ## 3. Core request data
 
-A request should capture:
+Unique ID, requester identity, target resource, access level, business justification, current status, submission/update timestamps, reviewer identity and decision timestamp, rejection reason, and fulfillment metadata.
 
-- Unique request identifier
-- Requester identity
-- Target system/resource
-- Requested access level
-- Business justification
-- Submission timestamp
-- Current status
-- Approver identity and decision metadata when reviewed
-- Fulfillment metadata when completed
-- Created/updated timestamps
+Never store passwords, access tokens, private keys, or credentials in a request.
 
-Do not store passwords, access tokens, private keys, or other credentials in a request.
+## 4. Workflow
 
-## 4. MVP workflow
-
-1. An authenticated requester submits a request with a target resource, access level, and business justification.
-2. The system validates the input and creates the request in PENDING_APPROVAL.
-3. An authorized approver reviews the request.
-4. The approver either approves it, moving it to APPROVED, or rejects it with a mandatory reason, moving it to REJECTED.
-5. An authorized IT fulfiller can fulfill an APPROVED request, recording who fulfilled it and when. The request moves to FULFILLED.
-6. A requester may cancel their own request while it is still PENDING_APPROVAL, moving it to CANCELLED.
-7. Each successful state transition creates an audit entry.
+1. Requester submits a validated request; the system creates it as PENDING_APPROVAL.
+2. Approver views the pending queue.
+3. Approver approves it (APPROVED) or rejects it (REJECTED) with a mandatory reason.
+4. Requester may cancel their own request only while PENDING_APPROVAL (CANCELLED).
+5. IT fulfiller marks an APPROVED request fulfilled (FULFILLED).
+6. Each successful state transition creates an append-only audit entry in the same transaction.
 
 ## 5. State machine
 
 | Current state | Action | Next state | Actor |
 |---|---|---|---|
-| — | Submit | PENDING_APPROVAL | Requester |
-| PENDING_APPROVAL | Approve | APPROVED | Approver |
-| PENDING_APPROVAL | Reject | REJECTED | Approver |
-| PENDING_APPROVAL | Cancel | CANCELLED | Requester who owns request |
-| APPROVED | Mark fulfilled | FULFILLED | IT fulfiller |
+| — | Submit | PENDING_APPROVAL | REQUESTER |
+| PENDING_APPROVAL | Approve | APPROVED | APPROVER |
+| PENDING_APPROVAL | Reject with reason | REJECTED | APPROVER |
+| PENDING_APPROVAL | Cancel own request | CANCELLED | REQUESTER owner |
+| APPROVED | Mark fulfilled | FULFILLED | IT_FULFILLER |
 
-All other transitions must be rejected. Rejected, cancelled, and fulfilled requests cannot be approved or fulfilled again through the MVP workflow.
+All other transitions must be rejected. Rejected, cancelled, and fulfilled requests cannot be transitioned again in this MVP.
 
-## 6. Validation and authorization rules
+## 6. Validation and authorization
 
-- Target resource, access level, and business justification are required.
-- Business justification must contain meaningful non-whitespace text and have a bounded maximum length.
-- Only the requester may cancel their own pending request.
-- Only an approver may approve or reject a pending request.
-- Only an IT fulfiller may mark an approved request fulfilled.
-- Rejection requires a non-blank reason.
-- Fulfillment requires a completion note or reference.
-- A caller must not gain authority by submitting a role or requester ID in the request body.
-- Local development authentication uses short-lived JWT access tokens issued by the local profile; local users are in-memory only and are not production identities.
-- Production authentication is intended to use Microsoft Entra ID SSO. The API must validate Entra-issued access tokens for the AccessFlow API and map explicitly assigned app roles or approved group claims to application roles.
-- The API must not accept an ID token as an API access token.
-- Authorization must be enforced by the backend, not only by UI controls.
-- A request's current state must be checked as part of the state-changing operation.
+- Target resource, access level, and meaningful business justification are required and length-bounded.
+- Requester identity and role come from the authenticated principal/token, never the body.
+- Only a requester can view their own requests.
+- Only an approver can view the pending queue and approve/reject a pending request.
+- Rejection requires a non-blank reason no longer than 500 characters.
+- Only the IT fulfiller role can fulfill an approved request.
+- Backend authorization is mandatory; frontend controls are not security boundaries.
+- Current state must be checked during each transition.
+- Optimistic concurrency must prevent silent lost updates.
+- Production uses Entra-issued API access tokens, not ID tokens.
 
-## 7. Audit requirements
+## 7. Audit
 
-Record request identifier, action/transition, previous and resulting status, actor identifier and role, timestamp, and optional reason or fulfillment reference. Audit entries are append-only through the normal application workflow; ordinary users must not be able to edit or delete them.
+Record request ID, action, previous/resulting status, actor identity and role, timestamp, and optional reason/fulfillment reference. Audit records are append-only through normal application paths. State change and audit record must commit or roll back together.
 
 ## 8. Error and consistency behavior
 
-- Invalid input returns a client error with field-level details where practical.
-- Missing requests return not found.
-- Unauthorized actions return forbidden (or unauthenticated where no valid identity is present).
-- Invalid state transitions return a conflict response.
-- State change and corresponding audit record must succeed or fail together.
-- Concurrent attempts to act on the same request must not silently overwrite one another.
-- Retrying a state-changing request must not create duplicate audit entries or apply the same transition twice. A dedicated idempotency-key contract can be added if external clients or asynchronous retries require it.
+- Invalid input: 400.
+- Missing resource: 404.
+- Unauthenticated/unauthorized: 401/403.
+- Invalid state transition or concurrent modification: 409.
+- A duplicate decision must not apply a second transition.
+- State transition and audit persistence must be atomic.
+- Idempotency keys can be added if retries from external clients require them.
 
-## 9. Notifications and asynchronous processing
+## 9. Initial technical direction
 
-Notifications are not required for the first vertical slice. The application should keep state changes and audit persistence reliable first. Kafka is not a prerequisite for the initial request/approval/fulfillment workflow.
+Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, modular monolith, PostgreSQL/JPA. H2 is used for integration tests. Production database migrations remain to be added. Kafka, Redis, AWS, notifications, and separate deployables are deferred until justified.
 
-## 10. Initial technical direction
+## 10. Explicit non-goals
 
-Selected application baseline:
+HR/directory sync, automatic manager discovery, integration that actually grants/revokes permissions in target systems, multi-level approval chains, SLA escalation, notifications, Kafka event distribution, Redis caching, AWS deployment, and full IAM governance are not part of the initial MVP.
 
-- Java 21
-- Spring Boot 4.2.0
-- Maven
-- Spring MVC
-- Modular monolith for the first complete workflow
-- PostgreSQL with Spring Data JPA configured for local development; production migrations pending
-- Automated tests for request validation, persistence, retrieval, requester ownership, and role authorization
+## 11. Implementation status (2026-12-16)
 
-Redis, Kafka, AWS services, and separate deployable services are deferred until justified by a concrete requirement.
+Implemented in source:
+- Local JWT authentication and role claims.
+- PostgreSQL/JPA request persistence and H2 tests.
+- Request submission and requester-scoped retrieval.
+- Approver pending queue.
+- Approve/reject endpoints with role checks, rejection reason validation, state checks, and JPA optimistic versioning.
 
-## 11. Explicit non-goals for the MVP
+CI:
+- Requester workflow passed GitHub Actions run #58 (9 tests, no failures).
+- Approver workflow run #75 was in progress at the time this document was updated. Check PROJECT_STATUS.md before claiming it passed.
 
-- Enterprise SSO / OAuth provider integration
-- HR or directory synchronization
-- Automatic manager/approver discovery
-- Integration with real target systems to grant/revoke permissions
-- Multi-level or policy-driven approval chains
-- SLA escalation and reminders
-- Email, chat, or push notifications
-- Kafka-based event distribution
-- Redis caching or distributed locking
-- AWS deployment and Bedrock integration
-- Full IAM governance, access certification, or periodic recertification
-
-These may become later extensions, but are not implemented or committed scope yet.
-
-## 12. Acceptance criteria for the first vertical slice
-
-Implementation note (2026-12-08): request submission and requester-scoped retrieval have been implemented and GitHub Actions run #58 passed Maven verify with 9 tests and no failures.
-
-- The application can be built and started locally.
-- A request can be submitted with valid data and persisted.
-- Invalid request data is rejected.
-- A request can be retrieved with its status.
-- A request starts in PENDING_APPROVAL.
-- Automated tests cover successful submission, validation failures, and retrieval.
-- The repository documents exact run and test commands.
-
-Approval, rejection, fulfillment, role enforcement, and audit behavior are subsequent milestones after the first slice is working.
+Not yet implemented:
+- Requester cancellation.
+- IT fulfillment.
+- Append-only transactional audit records.
+- Dedicated concurrency integration test.
+- Production database migrations and Entra tenant/MSAL integration.
