@@ -6,7 +6,7 @@
 
 ## Current state
 
-**Phase:** Requester, approver, cancellation, fulfillment, and transactional application-level audit workflows are implemented and CI-verified.
+**Phase:** Core request lifecycle, audit, concurrency protection, and versioned database migrations are implemented and CI-verified.
 
 ## Implemented and previously CI-verified
 
