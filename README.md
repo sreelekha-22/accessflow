@@ -107,7 +107,7 @@ Automated tests use H2 and do not require Docker or a running PostgreSQL instanc
 
 ## Database and authentication notes
 
-Flyway V1/V2 migrations create the access-request and audit schema, and Hibernate runs with ddl-auto=validate. CI verifies migrations against H2 and a fresh PostgreSQL 16.16 service database. Existing non-Flyway databases are configured to baseline at version 1 and apply the additive V2 migration; rehearse that adoption path against a backup before using it with important data.
+Flyway V1/V2 migrations create the access-request and audit schema, and Hibernate runs with ddl-auto=validate. CI verifies migrations against H2 and PostgreSQL 16.16, including baselining an existing schema at version 1 and applying additive V2. The latest run passed 26 tests (0 failures). Still rehearse the adoption procedure against a real backup before using it with important data. [Workflow](https://github.com/sreelekha-22/accessflow/actions/runs/49763958087).
 
 Local JWT accounts are development-only. Production authentication is intended to use Microsoft Entra ID SSO. See docs/security/AUTHENTICATION_AND_SSO.md. Never commit real secrets.
 
