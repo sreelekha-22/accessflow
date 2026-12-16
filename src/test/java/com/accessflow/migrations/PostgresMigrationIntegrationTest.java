@@ -8,6 +8,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.flywaydb.core.Flyway;
 
 @SpringBootTest(properties = {
         "spring.profiles.active=local",
@@ -31,6 +32,58 @@ class PostgresMigrationIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void existingPreFlywaySchemaIsBaselinedAndReceivesAdditiveMigration() {
+        String schema = "accessflow_legacy_migration_test";
+        jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        jdbcTemplate.execute("CREATE SCHEMA " + schema);
+
+        try {
+            jdbcTemplate.execute("""
+                    CREATE TABLE %s.access_requests (
+                        id UUID PRIMARY KEY,
+                        requester_id VARCHAR(200) NOT NULL,
+                        target_resource VARCHAR(120) NOT NULL,
+                        requested_access_level VARCHAR(80) NOT NULL,
+                        business_justification VARCHAR(1000) NOT NULL,
+                        status VARCHAR(40) NOT NULL,
+                        reviewed_by VARCHAR(200),
+                        reviewed_at TIMESTAMP WITH TIME ZONE,
+                        rejection_reason VARCHAR(500),
+                        created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+                        updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
+                        version BIGINT NOT NULL
+                    )
+                    """.formatted(schema));
+
+            Flyway.configure()
+                    .dataSource("jdbc:postgresql://localhost:5432/accessflow",
+                            "accessflow", "accessflow-local")
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .locations("classpath:db/migration")
+                    .baselineOnMigrate(true)
+                    .baselineVersion("1")
+                    .load()
+                    .migrate();
+
+            Integer fulfillmentColumn = jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*) FROM information_schema.columns
+                    WHERE table_schema = ? AND table_name = 'access_requests'
+                      AND column_name = 'fulfilled_by'
+                    """, Integer.class, schema);
+            Integer auditTable = jdbcTemplate.queryForObject("""
+                    SELECT COUNT(*) FROM information_schema.tables
+                    WHERE table_schema = ? AND table_name = 'access_request_audit'
+                    """, Integer.class, schema);
+
+            assertEquals(1, fulfillmentColumn);
+            assertEquals(1, auditTable);
+        } finally {
+            jdbcTemplate.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
 
     @Test
     void flywayCreatesPostgresSchemaAndHibernateValidatesIt() {
