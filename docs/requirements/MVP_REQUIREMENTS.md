@@ -1,7 +1,7 @@
 # AccessFlow — MVP Requirements
 
 **Status:** Workflow baseline for implementation; not evidence of production deployment.  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2026-12-16
 
 ## 1. Purpose
@@ -89,14 +89,19 @@ Implemented in source:
 - Request submission and requester-scoped retrieval.
 - Approver pending queue.
 - Approve/reject endpoints with role checks, rejection reason validation, state checks, and JPA optimistic versioning.
+- Requester cancellation of own pending requests.
+- IT fulfiller queue and fulfillment of approved requests.
+- Application-level append-only audit entries for submit/approve/reject/cancel/fulfill, persisted transactionally.
 
 CI:
 - Requester workflow passed GitHub Actions run #58 (9 tests, no failures).
 - Approver workflow passed GitHub Actions run #81: 15 tests, 0 failures, 0 errors, 0 skipped.
 
-Not yet implemented:
+Implemented in source; awaiting CI verification:
 - Requester cancellation.
 - IT fulfillment.
-- Append-only transactional audit records.
+- Transactional application-level append-only audit records.
+
+Still not implemented:
 - Dedicated concurrency integration test.
 - Production database migrations and Entra tenant/MSAL integration.
