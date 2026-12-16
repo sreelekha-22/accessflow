@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @SpringBootTest(properties = {
         "spring.profiles.active=local",
         "spring.datasource.url=jdbc:postgresql://localhost:5432/accessflow",
+        "spring.datasource.driver-class-name=org.postgresql.Driver",
         "spring.datasource.username=accessflow",
         "spring.datasource.password=accessflow-local",
         "spring.jpa.hibernate.ddl-auto=validate",
