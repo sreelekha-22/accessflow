@@ -97,10 +97,12 @@ CI:
 - Requester workflow passed GitHub Actions run #58 (9 tests, no failures).
 - Approver workflow passed GitHub Actions run #81: 15 tests, 0 failures, 0 errors, 0 skipped.
 
-Implemented in source; awaiting CI verification:
+Implemented and CI-verified:
 - Requester cancellation.
 - IT fulfillment.
 - Transactional application-level append-only audit records.
+
+GitHub Actions run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
 - Dedicated concurrency integration test.
