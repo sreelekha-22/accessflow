@@ -56,7 +56,7 @@ All other transitions must be rejected. Rejected, cancelled, and fulfilled reque
 - Only the IT fulfiller role can fulfill an approved request.
 - Backend authorization is mandatory; frontend controls are not security boundaries.
 - Current state must be checked during each transition.
-- Optimistic concurrency must prevent silent lost updates.
+- Optimistic concurrency must prevent silent lost updates; a two-transaction approval-versus-rejection integration test verifies that only one concurrent decision commits.
 - Production uses Entra-issued API access tokens, not ID tokens.
 
 ## 7. Audit
