@@ -4,27 +4,27 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 
 ## Current implementation
 
-The repository contains:
-- Java 21 / Spring Boot 4.2.0 application
+- Java 21 / Spring Boot 4.2.0 modular monolith
 - Local JWT login and Bearer-token validation
 - Local development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN
 - PostgreSQL persistence using Spring Data JPA
 - Request submission and requester-scoped retrieval
-- Requester-role authorization enforced by Spring Security
+- Approver queue, approval, and rejection endpoints
+- Mandatory rejection reason and pending-state transition checks
+- Optimistic locking on access requests
 - Prepared Microsoft Entra ID JWT resource-server profile
-- GitHub Actions Maven verification workflow
 
-Approval, rejection, cancellation, fulfillment, and transactional audit history are not implemented yet.
+Requester workflow and PostgreSQL/JPA test configuration passed CI in run #58. The approval/rejection slice is implemented; its latest CI run is still being verified. Cancellation, IT fulfillment, and audit history are not implemented yet.
 
-## Technology and architecture
+## Technology
 
 - Java 21, Spring Boot 4.2.0, Maven
 - Spring MVC, Spring Security, OAuth2 Resource Server
 - Spring Data JPA / Hibernate
-- PostgreSQL for local development and intended deployment
-- H2 only for automated integration tests
+- PostgreSQL for local development
+- H2 for automated integration tests
 
-The first implementation is a modular monolith. Kafka, Redis, and AWS integrations will be introduced only when their use cases are implemented and tested.
+Kafka, Redis, and AWS integrations remain deferred until their use cases are implemented and tested.
 
 ## Run locally
 
@@ -43,27 +43,24 @@ Prerequisites: JDK 21, Maven 3.6.3 or later, and Docker Desktop.
        $env:ACCESSFLOW_ADMIN_PASSWORD = "<local-password>"
        $env:DB_PASSWORD = "accessflow-local"
 
-   The database defaults match the included Docker Compose configuration. Override DB_URL, DB_USERNAME, and DB_PASSWORD when needed. Never use these local defaults in a shared or production environment.
+   Override DB_URL, DB_USERNAME, and DB_PASSWORD as needed. Never use local defaults in a shared or production environment.
 
-3. Start the app:
+3. Start the application:
 
        mvn spring-boot:run
 
-## Local API walkthrough
+## API
 
-Login to obtain a short-lived local JWT:
+Obtain a local JWT:
 
-    POST http://localhost:8080/api/v1/auth/token
+    POST /api/v1/auth/token
     Content-Type: application/json
 
-    {
-      "username": "requester",
-      "password": "<local-password>"
-    }
+    {"username":"requester","password":"<local-password>"}
 
-Submit a request with the returned Bearer token:
+Submit a request using the returned Bearer token:
 
-    POST http://localhost:8080/api/v1/requests
+    POST /api/v1/requests
     Authorization: Bearer <access-token>
     Content-Type: application/json
 
@@ -73,26 +70,39 @@ Submit a request with the returned Bearer token:
       "businessJustification": "Need to review monthly finance reports."
     }
 
-The API derives requester identity from the authenticated token. The request starts in PENDING_APPROVAL.
+The requester identity is derived from the token. New requests start in PENDING_APPROVAL.
 
-- GET /api/v1/requests — list the authenticated requester's requests.
-- GET /api/v1/requests/{id} — retrieve one of the authenticated requester's requests.
-- GET /api/v1/auth/me — inspect the authenticated identity and roles.
-- GET /api/v1/health — public health check.
+| Method | Endpoint | Required role | Purpose |
+|---|---|---|---|
+| GET | /api/v1/requests | REQUESTER | List own requests |
+| GET | /api/v1/requests/{id} | REQUESTER | Retrieve own request |
+| GET | /api/v1/requests/pending-approval | APPROVER | List pending requests |
+| POST | /api/v1/requests/{id}/approve | APPROVER | Approve a pending request |
+| POST | /api/v1/requests/{id}/reject | APPROVER | Reject with a reason |
+| GET | /api/v1/auth/me | Any authenticated user | Inspect identity and application roles |
+| GET | /api/v1/health | Public | Health check |
 
-Only the REQUESTER role can submit or retrieve requests in this initial slice. A request owned by another user is returned as 404 to avoid disclosing its existence.
+Reject example:
+
+    POST /api/v1/requests/{id}/reject
+    Authorization: Bearer <approver-access-token>
+    Content-Type: application/json
+
+    {"reason":"Business justification does not explain the access need."}
+
+Only pending requests can be decided. A repeated decision returns HTTP 409. A requester cannot decide requests, and approvers cannot use requester-only list/detail endpoints. The approver queue is the supported review listing in this slice.
 
 ## Tests
 
     mvn verify
 
-Automated tests use an isolated in-memory H2 database; they do not require Docker or a running PostgreSQL instance. The local application uses PostgreSQL.
+Automated tests use H2 and do not require Docker or a running PostgreSQL instance. Local application runs use PostgreSQL.
 
-## Database notes
+## Database and authentication notes
 
-Hibernate schema auto-update is enabled only for the local development profile. A production deployment must use versioned database migrations and schema validation; production migration setup is not yet implemented.
+Hibernate schema auto-update is enabled only for local development. Production must use versioned database migrations and schema validation; that setup is not implemented yet.
 
-See docs/security/AUTHENTICATION_AND_SSO.md for local JWT and future Microsoft Entra integration. Never commit real secrets.
+Local JWT accounts are development-only. Production authentication is intended to use Microsoft Entra ID SSO. See docs/security/AUTHENTICATION_AND_SSO.md. Never commit real secrets.
 
 ## Repository workflow
 
