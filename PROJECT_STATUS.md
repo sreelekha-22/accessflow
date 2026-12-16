@@ -6,7 +6,7 @@
 
 ## Current state
 
-**Phase:** Core requester, approver, cancellation, fulfillment, and audit workflows are implemented in source. The latest cancellation/fulfillment/audit commit is awaiting GitHub Actions verification; do not mark it CI-verified until the run completes successfully.
+**Phase:** Requester, approver, cancellation, fulfillment, and transactional application-level audit workflows are implemented and CI-verified.
 
 ## Implemented and previously CI-verified
 
@@ -33,7 +33,7 @@
 - [x] Writes each audit record in the same @Transactional service operation as its state change.
 - [x] Added owner-scoped GET /api/v1/requests/{id}/audit.
 - [x] Added integration tests for role restrictions, ownership, valid/invalid transitions, fulfillment metadata, and audit ordering/actor details.
-- [ ] GitHub Actions verification of this implementation.
+- [x] GitHub Actions run #101 passed: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 ## State machine
 
@@ -94,20 +94,28 @@ Approver workflow — run #81:
 - Commit: 1f85599de481b31c43c0c249d4add7b3428ce220.
 - https://github.com/sreelekha-22/accessflow/actions/runs/49746505326
 
-The cancellation/fulfillment/audit implementation is committed in source but has not yet been verified by CI.
+The cancellation/fulfillment/audit implementation passed GitHub Actions run #101 for commit 80c8051b3a83ee10c6570b008d468d20ae7c582c.
+
+- Maven verify: BUILD SUCCESS
+- Tests run: 23
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- AccessRequestIntegrationTest: 18 tests
+
+Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49762087110
 
 ## Next tasks
 
-1. Confirm CI for cancellation, fulfillment, and audit; fix any failures.
-2. Add a dedicated optimistic-concurrency integration test using two transactions.
-3. Add production database migrations and schema validation.
-4. Implement approver assignment/routing only if the MVP requires it.
-5. Complete Entra configuration when tenant/app-registration details are available.
-6. Consider database-level audit immutability, auditor access, and retention policy before production.
+1. Add a dedicated optimistic-concurrency integration test using two transactions.
+2. Add production database migrations and schema validation.
+3. Implement approver assignment/routing only if the MVP requires it.
+4. Complete Entra configuration when tenant/app-registration details are available.
+5. Consider database-level audit immutability, auditor access, and retention policy before production.
 
 ## Resume point
 
-Verify the current cancellation/fulfillment/audit implementation in GitHub Actions. If green, continue with a dedicated optimistic-concurrency integration test; do not reimplement completed workflows.
+Add a dedicated optimistic-concurrency integration test; do not reimplement completed workflows.
 
 ## Milestone history
 
@@ -115,4 +123,4 @@ Verify the current cancellation/fulfillment/audit implementation in GitHub Actio
 - 2026-12-08 — Java 21 / Spring Boot app, local JWT, PostgreSQL/JPA and requester workflow added.
 - 2026-12-08 — GitHub Actions run #58 passed: requester workflow, 9 tests.
 - 2026-12-16 — Approver queue, approval/rejection, reviewer metadata, rejection reason validation, and transition checks implemented; run #81 passed (15 tests).
-- 2026-12-16 — Requester cancellation, IT fulfillment, and transactional application-level audit history implemented in source; CI pending.
+- 2026-12-16 — Requester cancellation, IT fulfillment, and transactional application-level audit history implemented; GitHub Actions run #101 passed (23 tests, 0 failures).
