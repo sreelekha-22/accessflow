@@ -92,7 +92,7 @@ Implemented in source:
 
 CI:
 - Requester workflow passed GitHub Actions run #58 (9 tests, no failures).
-- Approver workflow run #75 was in progress at the time this document was updated. Check PROJECT_STATUS.md before claiming it passed.
+- Approver workflow passed GitHub Actions run #81: 15 tests, 0 failures, 0 errors, 0 skipped.
 
 Not yet implemented:
 - Requester cancellation.
