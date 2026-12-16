@@ -34,11 +34,14 @@ Add new entries at the top. Preserve historical entries.
 ### Validation
 
 - Source and integration tests committed to main.
-- GitHub Actions verification is pending; do not claim the new tests pass until a successful run is confirmed.
+- GitHub Actions run #101 passed for commit 80c8051b3a83ee10c6570b008d468d20ae7c582c.
+- Maven verify: BUILD SUCCESS; 23 tests, 0 failures, 0 errors, 0 skipped.
+- AccessRequestIntegrationTest: 18 tests; AuthControllerIntegrationTest: 3 tests; remaining application/health tests included in the total.
+- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49762087110.
 
 ### Resume point
 
-Confirm the current CI run. Fix any compile/test failures before proceeding to concurrency testing.
+Add a dedicated optimistic-concurrency integration test using two transactions.
 
 ---
 
