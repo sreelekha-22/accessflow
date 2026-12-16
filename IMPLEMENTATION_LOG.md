@@ -24,7 +24,9 @@ Add new entries at the top. Preserve historical entries.
 - GitHub Actions run #123 passed for commit 4450ae2d8f206239d79ecfd44a69b8ce3a996fe9.
 - Maven verify: BUILD SUCCESS; 25 tests, 0 failures, 0 errors, 0 skipped.
 - H2 migrations passed; PostgreSQL 16.16 applied both migrations successfully and Hibernate schema validation passed.
-- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49763570309.
+- Added a second PostgreSQL integration test that creates a pre-Flyway schema, baselines it at version 1, applies V2, and verifies the fulfillment column and audit table.
+- GitHub Actions run #132 passed: Maven verify BUILD SUCCESS; 26 tests, 0 failures, 0 errors, 0 skipped.
+- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49763958087.
 
 ### Resume point
 
