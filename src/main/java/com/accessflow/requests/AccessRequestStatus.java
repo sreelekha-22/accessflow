@@ -1,5 +1,2 @@
 package com.accessflow.requests;
-
-public enum AccessRequestStatus {
-    PENDING_APPROVAL
-}
+public enum AccessRequestStatus { PENDING_APPROVAL, APPROVED, REJECTED }
