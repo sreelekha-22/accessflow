@@ -47,15 +47,15 @@ Kafka, Redis, AWS, and separate deployable services remain deferred until a conc
 
 ## 6. Current workflow boundaries
 
-Implemented source workflows:
+Implemented source workflows (latest code changes are awaiting CI verification):
 - Request submission and requester-scoped list/detail retrieval.
-- Approver pending queue.
-- Approve/reject pending requests, with mandatory rejection reason and optimistic versioning.
+- Approver pending queue and approve/reject transitions with mandatory rejection reason.
+- Requester cancellation of own pending requests.
+- IT fulfiller queue and fulfillment of approved requests.
+- Transactional application-level append-only audit history for submit/approve/reject/cancel/fulfill, with owner-scoped history retrieval.
 
-Not yet implemented:
-- Requester cancellation.
-- IT fulfillment.
-- Append-only transactional audit history.
+Still not implemented:
+- Explicit concurrency integration test using two simultaneous transactions.
 - Approver assignment/routing.
 - Production database migrations.
 - End-to-end Entra/MSAL setup.
