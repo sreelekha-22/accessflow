@@ -22,6 +22,10 @@ public class AccessRequestService {
   return repository.findByIdAndRequesterId(id,requesterId).map(AccessRequestResponse::from)
    .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Access request not found"));
  }
+ public List<AccessRequestResponse> findPendingForApproval() {
+  return repository.findAllByStatusOrderByCreatedAtAsc(AccessRequestStatus.PENDING_APPROVAL)
+   .stream().map(AccessRequestResponse::from).toList();
+ }
  @Transactional public AccessRequestResponse approve(UUID id,String approverId) {
   AccessRequest request=findByIdForDecision(id);
   try { request.approve(approverId); } catch(IllegalStateException e){throw invalidTransition();}
