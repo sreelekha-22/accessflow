@@ -8,7 +8,7 @@
 
 **Phase:** Backend request lifecycle, audit, concurrency protection, and database migrations are CI-verified. Initial React frontend production build is also CI-verified.
 
-## Frontend — implemented, build verification pending
+## Frontend — implemented and CI-verified
 
 - [x] Added React 19, TypeScript, and Vite application under `frontend/`.
 - [x] Added local JWT sign-in using the existing `POST /api/v1/auth/token` contract and session identity from `GET /api/v1/auth/me`.
