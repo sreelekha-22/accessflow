@@ -76,7 +76,7 @@ Audit history is currently exposed to the owning requester. No separate administ
 - PostgreSQL with Spring Data JPA for local development; H2 for automated tests.
 - JPA @Version protects state updates from lost-update races. Optimistic-lock exceptions map to HTTP 409.
 - A dedicated two-transaction approval-versus-rejection integration test passed CI: exactly one decision commits and the competing transaction receives an optimistic-lock conflict.
-- Hibernate schema update is local-only. Production migrations and schema validation are not configured.
+- Flyway V1/V2 migrations create the request and audit schema; Hibernate uses ddl-auto=validate. H2 and PostgreSQL 16.16 fresh-database migration paths are CI-verified. Legacy-schema baseline adoption is configured at version 1 but still requires a rehearsed backup/restore and migration check before production use.
 - Kafka, Redis, AWS, and separate deployable services remain deferred.
 - Approver queue is shared by all APPROVER users; assignment/routing is not implemented.
 - Production Entra tenant configuration, app-role mapping, frontend MSAL integration, and real-token test remain pending.
@@ -107,16 +107,23 @@ The dedicated concurrency test also passed GitHub Actions run #108 for commit 78
 
 Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49762468662
 
+Flyway/PostgreSQL verification — run #123:
+- Maven verify: BUILD SUCCESS
+- Tests run: 25; failures: 0; errors: 0; skipped: 0
+- H2 integration tests and fresh PostgreSQL 16.16 migrations passed.
+- Both migrations applied; Hibernate schema validation passed.
+- Commit: 4450ae2d8f206239d79ecfd44a69b8ce3a996fe9
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49763570309
+
 ## Next tasks
 
-1. Add production database migrations and schema validation.
-2. Implement approver assignment/routing only if the MVP requires it.
-3. Complete Entra configuration when tenant/app-registration details are available.
-4. Consider database-level audit immutability, auditor access, and retention policy before production.
+1. Implement approver assignment/routing only if the MVP requires it.
+2. Complete Entra configuration when tenant/app-registration details are available.
+3. Consider database-level audit immutability, auditor access, and retention policy before production.
 
 ## Resume point
 
-Add production database migrations and schema validation; do not reimplement completed workflows.
+Review and rehearse the legacy database baseline/adoption procedure before production; do not reimplement completed workflows.
 
 ## Milestone history
 
@@ -124,4 +131,6 @@ Add production database migrations and schema validation; do not reimplement com
 - 2026-12-08 — Java 21 / Spring Boot app, local JWT, PostgreSQL/JPA and requester workflow added.
 - 2026-12-08 — GitHub Actions run #58 passed: requester workflow, 9 tests.
 - 2026-12-16 — Approver queue, approval/rejection, reviewer metadata, rejection reason validation, and transition checks implemented; run #81 passed (15 tests).
-- 2026-12-16 — Requester cancellation, IT fulfillment, and transactional application-level audit history implemented; GitHub Actions run #101 passed (23 tests, 0 failures).
+- 2026-12-16 — Requester cancellation, IT fulfillment, and transactional application-level audit history implemented; run #101 passed (23 tests, 0 failures).
+- 2026-12-16 — Two-transaction optimistic concurrency test passed run #108 (24 tests, 0 failures).
+- 2026-12-16 — Flyway migrations and PostgreSQL 16.16 migration smoke test passed run #123 (25 tests, 0 failures).
