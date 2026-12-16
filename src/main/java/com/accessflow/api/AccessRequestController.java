@@ -20,6 +20,7 @@ public class AccessRequestController {
   return ResponseEntity.created(URI.create("/api/v1/requests/"+created.id())).body(created);
  }
  @GetMapping public List<AccessRequestResponse> findMine(Authentication authentication){return service.findMine(authentication.getName());}
+ @GetMapping("/pending-approval") public List<AccessRequestResponse> findPendingForApproval(){return service.findPendingForApproval();}
  @GetMapping("/{id}") public AccessRequestResponse findMineById(@PathVariable UUID id,Authentication authentication) {
   return service.findMineById(id,authentication.getName());
  }
