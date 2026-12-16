@@ -4,6 +4,24 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-16 — Optimistic concurrency integration test
+
+**Type:** Reliability and concurrent state transition verification
+
+- Added a two-thread integration test with two independent database transactions loading the same pending request.
+- The transactions race an approval and a rejection after both have read the same entity version.
+- Asserted exactly one transaction succeeds and exactly one receives an optimistic-lock conflict; the final persisted state is the successful decision.
+- GitHub Actions run #108 passed for commit 786c52f8e0281574e5a81c3f1c05b0e8fdd85812.
+- Maven verify: BUILD SUCCESS; 24 tests, 0 failures, 0 errors, 0 skipped.
+- AccessRequestIntegrationTest: 19 tests.
+- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49762468662.
+
+### Resume point
+
+Add production database migrations and schema validation.
+
+---
+
 ## 2026-12-16 — Requester cancellation, IT fulfillment, and transactional audit
 
 **Type:** Business workflow, authorization, persistence, and auditability
