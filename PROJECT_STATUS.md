@@ -75,7 +75,7 @@ Audit history is currently exposed to the owning requester. No separate administ
 - Modular monolith; no premature microservices.
 - PostgreSQL with Spring Data JPA for local development; H2 for automated tests.
 - JPA @Version protects state updates from lost-update races. Optimistic-lock exceptions map to HTTP 409.
-- Dedicated two-transaction concurrency integration test remains pending.
+- A dedicated two-transaction approval-versus-rejection integration test passed CI: exactly one decision commits and the competing transaction receives an optimistic-lock conflict.
 - Hibernate schema update is local-only. Production migrations and schema validation are not configured.
 - Kafka, Redis, AWS, and separate deployable services remain deferred.
 - Approver queue is shared by all APPROVER users; assignment/routing is not implemented.
