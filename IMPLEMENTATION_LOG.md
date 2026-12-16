@@ -29,11 +29,13 @@ Add new entries at the top. Preserve historical entries.
 ### Validation
 
 - Frontend CI run #3 passed on commit 85769941d28835dc0b09ed27dd053aee248890b1: Node.js 22 dependency installation, strict TypeScript check (`tsc -b`), and Vite 7.1.12 production build all succeeded.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49846437933.
+- Added Vitest + jsdom and four API-client tests: local login request contract, Bearer-token attachment, rejection-reason payload, and HTTP 401 token cleanup/event dispatch.
+- Frontend CI run #8 passed: 1 test file, 4 tests passed; strict TypeScript check and Vite production build also passed.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49846844969.
 
 ### Resume point
 
-Confirm frontend build in GitHub Actions, then add automated component/API tests and accessibility coverage.
+Add component-level UI tests, keyboard/accessibility coverage, and improve loading/error interaction states.
 
 ---
 
