@@ -75,7 +75,7 @@ Record request ID, action, previous/resulting status, actor identity and role, t
 
 ## 9. Initial technical direction
 
-Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, modular monolith, PostgreSQL/JPA, and Flyway migrations with Hibernate schema validation. H2 is used for integration tests; CI also verifies fresh PostgreSQL 16.16 migrations. Legacy database baseline adoption requires an operational rehearsal. Kafka, Redis, AWS, notifications, and separate deployables are deferred until justified.
+Java 21, Spring Boot 4.2.0, Maven, Spring MVC, Spring Security, modular monolith, PostgreSQL/JPA, and Flyway migrations with Hibernate schema validation. H2 is used for integration tests; CI also verifies fresh PostgreSQL 16.16 migrations and baselining a pre-Flyway schema at version 1 before applying V2. Rehearse the adoption procedure against a real backup before production use. Kafka, Redis, AWS, notifications, and separate deployables are deferred until justified.
 
 ## 10. Explicit non-goals
 
