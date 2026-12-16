@@ -77,10 +77,12 @@ async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const data = payload as { detail?: string; message?: string; title?: string } | string | undefined;
-    const message =
-      typeof data === "string"
-        ? data
-        : data?.detail ?? data?.message ?? data?.title ?? `Request failed (${response.status})`;
+    let message = `Request failed (${response.status})`;
+    if (typeof data === "string" && data.trim()) {
+      message = data;
+    } else if (data && typeof data === "object") {
+      message = data.detail ?? data.message ?? data.title ?? message;
+    }
     if (response.status === 401) {
       setAccessToken(null);
       window.dispatchEvent(new Event("accessflow:unauthorized"));
