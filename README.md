@@ -31,10 +31,13 @@ Run the API and PostgreSQL as described above, then in a second terminal:
 
 Open http://localhost:5173. The Vite development server proxies `/api` requests to the Spring Boot server at http://localhost:8080. Configure `VITE_API_BASE_URL` only when the API is hosted at a different origin; production hosting must also configure HTTPS, restrictive origins, and appropriate token storage. The current browser token storage is intended for this local development UI, not a production SSO deployment.
 
-Frontend production build:
+Frontend production build and API-client tests:
 
     cd frontend
+    npm test
     npm run build
+
+The current API-client tests cover JWT login request shape, Bearer-token attachment, rejection payload shape, and automatic token clearing on HTTP 401.
 
 GitHub Actions runs the frontend TypeScript/build check when frontend files change.
 
