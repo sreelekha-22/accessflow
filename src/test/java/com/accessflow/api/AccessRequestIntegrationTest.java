@@ -127,6 +127,109 @@ class AccessRequestIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+
+    @Test
+    void approverCanApprovePendingRequest() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"))
+                .andExpect(jsonPath("$.reviewedBy").value("approver"))
+                .andExpect(jsonPath("$.reviewedAt").exists());
+
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        mockMvc.perform(get("/api/v1/requests/" + requestId)
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void approverCanRejectWithMandatoryReason() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/reject")
+                        .header("Authorization", "Bearer " + approverToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"Business justification does not explain the access need."}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"))
+                .andExpect(jsonPath("$.reviewedBy").value("approver"))
+                .andExpect(jsonPath("$.rejectionReason")
+                        .value("Business justification does not explain the access need."));
+    }
+
+    @Test
+    void rejectionWithoutMeaningfulReasonIsRejected() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/reject")
+                        .header("Authorization", "Bearer " + approverToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"   "}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        mockMvc.perform(get("/api/v1/requests/" + requestId)
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+    }
+
+    @Test
+    void requesterCannotApproveARequest() throws Exception {
+        String requestId = createRequest();
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void requestCannotBeDecidedTwice() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/reject")
+                        .header("Authorization", "Bearer " + approverToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"reason":"This decision should not replace approval."}
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    private String createRequest() throws Exception {
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        MvcResult result = mockMvc.perform(post("/api/v1/requests")
+                        .header("Authorization", "Bearer " + requesterToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "targetResource": "Finance Portal",
+                                  "requestedAccessLevel": "READ_ONLY",
+                                  "businessJustification": "Need to review monthly finance reports."
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        return extractJsonString(result.getResponse().getContentAsString(), "id");
+    }
+
     private String loginAndGetToken(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/auth/token")
                         .contentType(MediaType.APPLICATION_JSON)
