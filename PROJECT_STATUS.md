@@ -20,7 +20,7 @@
 - Request validation and role/ownership checks.
 - GitHub Actions run #58 passed the requester workflow: 9 tests, 0 failures, 0 errors, 0 skipped.
 
-## Approver workflow implemented; CI pending
+## Approver workflow implemented and CI-verified
 
 - [x] Added APPROVED and REJECTED request states.
 - [x] Added reviewer identity and decision timestamp fields.
@@ -108,8 +108,7 @@ The first approval workflow run exposed an illegal escape in the JWT property pl
 3. Add a dedicated optimistic-concurrency integration test.
 4. Add production database migrations and schema validation.
 5. Implement approver assignment/routing if required by the agreed MVP.
-6. Implement approver assignment/routing if required by the agreed MVP.
-7. Complete Entra configuration when tenant/app-registration details are available.
+6. Complete Entra configuration when tenant/app-registration details are available.
 
 ## Resume point
 
