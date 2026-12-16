@@ -17,7 +17,7 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 - Mandatory rejection reason, valid-state transition checks, and optimistic locking
 - Prepared Microsoft Entra ID JWT resource-server profile
 
-Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81. The cancellation, fulfillment, and audit implementation passed GitHub Actions run #101: 23 tests, 0 failures, 0 errors, 0 skipped. See [the workflow run](https://github.com/sreelekha-22/accessflow/actions/runs/49762087110).
+Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81. The cancellation, fulfillment, audit, and concurrent-transition implementation passed GitHub Actions run #108: 24 tests, 0 failures, 0 errors, 0 skipped. See [the workflow run](https://github.com/sreelekha-22/accessflow/actions/runs/49762468662).
 
 ## Technology
 
