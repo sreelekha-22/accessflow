@@ -231,6 +231,151 @@ class AccessRequestIntegrationTest {
                 .andExpect(status().isConflict());
     }
 
+
+    @Test
+    void requesterCanCancelTheirOwnPendingRequestAndAuditIsRecorded() throws Exception {
+        String requestId = createRequest();
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/cancel")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
+
+        mockMvc.perform(get("/api/v1/requests/" + requestId + "/audit")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].action").value("SUBMITTED"))
+                .andExpect(jsonPath("$[0].previousStatus").doesNotExist())
+                .andExpect(jsonPath("$[1].action").value("CANCELLED"))
+                .andExpect(jsonPath("$[1].previousStatus").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$[1].newStatus").value("CANCELLED"))
+                .andExpect(jsonPath("$[1].actorId").value("requester"))
+                .andExpect(jsonPath("$[1].actorRole").value("REQUESTER"));
+    }
+
+    @Test
+    void requesterCannotCancelAnotherUsersRequest() throws Exception {
+        AccessRequest anotherUsersRequest = repository.save(AccessRequest.submit(
+                "different-requester", "HR Portal", "READ", "Need HR reporting access."));
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + anotherUsersRequest.getId() + "/cancel")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyRequesterRoleCanUseCancellationEndpoint() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/cancel")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void requesterCannotCancelAfterApproval() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk());
+
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/cancel")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void fulfillerCanSeeApprovedQueueAndFulfillRequestWithAudit() throws Exception {
+        String requestId = createRequest();
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk());
+
+        String fulfillerToken = loginAndGetToken("fulfiller", "unit-test-fulfiller-value");
+        mockMvc.perform(get("/api/v1/requests/fulfillment")
+                        .header("Authorization", "Bearer " + fulfillerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].status").value("APPROVED"));
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/fulfill")
+                        .header("Authorization", "Bearer " + fulfillerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FULFILLED"))
+                .andExpect(jsonPath("$.fulfilledBy").value("fulfiller"))
+                .andExpect(jsonPath("$.fulfilledAt").exists());
+
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        mockMvc.perform(get("/api/v1/requests/" + requestId + "/audit")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].action").value("SUBMITTED"))
+                .andExpect(jsonPath("$[1].action").value("APPROVED"))
+                .andExpect(jsonPath("$[1].actorId").value("approver"))
+                .andExpect(jsonPath("$[2].action").value("FULFILLED"))
+                .andExpect(jsonPath("$[2].previousStatus").value("APPROVED"))
+                .andExpect(jsonPath("$[2].newStatus").value("FULFILLED"))
+                .andExpect(jsonPath("$[2].actorId").value("fulfiller"))
+                .andExpect(jsonPath("$[2].actorRole").value("IT_FULFILLER"));
+    }
+
+    @Test
+    void onlyFulfillerRoleCanUseFulfillmentEndpoints() throws Exception {
+        String requestId = createRequest();
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+
+        mockMvc.perform(get("/api/v1/requests/fulfillment")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/fulfill")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void pendingRequestCannotBeFulfilledAndRepeatedFulfillmentConflicts() throws Exception {
+        String requestId = createRequest();
+        String fulfillerToken = loginAndGetToken("fulfiller", "unit-test-fulfiller-value");
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/fulfill")
+                        .header("Authorization", "Bearer " + fulfillerToken))
+                .andExpect(status().isConflict());
+
+        String approverToken = loginAndGetToken("approver", "unit-test-approver-value");
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/approve")
+                        .header("Authorization", "Bearer " + approverToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/fulfill")
+                        .header("Authorization", "Bearer " + fulfillerToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/v1/requests/" + requestId + "/fulfill")
+                        .header("Authorization", "Bearer " + fulfillerToken))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void requesterCannotReadAnotherUsersAuditHistory() throws Exception {
+        AccessRequest anotherUsersRequest = repository.save(AccessRequest.submit(
+                "different-requester", "HR Portal", "READ", "Need HR reporting access."));
+        String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
+
+        mockMvc.perform(get("/api/v1/requests/" + anotherUsersRequest.getId() + "/audit")
+                        .header("Authorization", "Bearer " + requesterToken))
+                .andExpect(status().isNotFound());
+    }
+
     private String createRequest() throws Exception {
         String requesterToken = loginAndGetToken("requester", "unit-test-requester-value");
         MvcResult result = mockMvc.perform(post("/api/v1/requests")
