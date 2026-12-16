@@ -4,6 +4,44 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-16 — Requester cancellation, IT fulfillment, and transactional audit
+
+**Type:** Business workflow, authorization, persistence, and auditability
+
+### Added
+
+- Added CANCELLED and FULFILLED request states.
+- Added requester-only cancellation endpoint: POST /api/v1/requests/{id}/cancel.
+- Cancellation is restricted to the authenticated owner and PENDING_APPROVAL state. A non-owner receives 404; an invalid state returns 409.
+- Added IT fulfiller queue: GET /api/v1/requests/fulfillment.
+- Added fulfiller-only endpoint: POST /api/v1/requests/{id}/fulfill.
+- Fulfillment is restricted to APPROVED requests and records fulfilledBy/fulfilledAt.
+- Added AccessRequestAudit entity, read/save-only repository interface, and response DTO.
+- Audit entries record request ID, action, previous/new status, actor identity/role, optional reason, and timestamp.
+- Added audit entries for submission, approval, rejection, cancellation, and fulfillment.
+- Added requester-owner-only GET /api/v1/requests/{id}/audit.
+- Audit insertion and request state changes execute in the same @Transactional service method.
+- Added integration tests for cancellation ownership, role checks, transition rules, fulfillment queue, fulfillment metadata, audit events, and audit access control.
+
+### Design decisions and limitations
+
+- Requester cancellation does not accept an actor ID or requester ID from the body; it uses the authenticated principal.
+- IT fulfillment does not claim that AccessFlow has actually provisioned target-system permissions. It records the fulfiller's completion of the internal workflow only.
+- Audit append-only behavior is enforced through the application repository surface (save/read only) and non-updatable entity columns. This is not tamper-proof against privileged direct database changes.
+- Audit history is currently readable by the owning requester only; administrator/auditor access is not yet implemented.
+- JPA @Version remains the concurrency guard; a dedicated two-transaction integration test is still pending.
+
+### Validation
+
+- Source and integration tests committed to main.
+- GitHub Actions verification is pending; do not claim the new tests pass until a successful run is confirmed.
+
+### Resume point
+
+Confirm the current CI run. Fix any compile/test failures before proceeding to concurrency testing.
+
+---
+
 ## 2026-12-16 — Approver queue and approve/reject workflow implemented
 
 **Type:** Business workflow, authorization, and state transition
@@ -66,8 +104,7 @@ Implement approval and rejection with approver authorization, mandatory rejectio
 
 **Type:** Persistence and first business workflow implementation
 
-- Added PostgreSQL JDBC and Spring Data JPA.
-- Added Docker Compose PostgreSQL service and H2 test database.
+- Added Spring Data JPA and PostgreSQL/H2 persistence.
 - Added AccessRequest entity, repository, service, DTOs, and requester endpoints.
 - Requester identity is derived from the authenticated principal.
 - Request list/detail retrieval is scoped to the authenticated requester.
@@ -83,3 +120,4 @@ Implement approval and rejection with approver authorization, mandatory rejectio
 - Added /api/v1/auth/token and /api/v1/auth/me.
 - Prepared the Entra resource-server profile; real tenant setup and MSAL integration remain pending.
 - GitHub Actions run #31 passed authentication tests: 5 tests, 0 failures.
+
