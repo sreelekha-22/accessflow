@@ -10,11 +10,14 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 - PostgreSQL persistence using Spring Data JPA
 - Request submission and requester-scoped retrieval
 - Approver queue, approval, and rejection endpoints
-- Mandatory rejection reason and pending-state transition checks
-- Optimistic locking on access requests
+- Requester cancellation of own pending requests
+- IT fulfillment queue and approved-request fulfillment
+- Transactional audit entries for submission, approval, rejection, cancellation, and fulfillment
+- Requester-scoped audit-history retrieval
+- Mandatory rejection reason, valid-state transition checks, and optimistic locking
 - Prepared Microsoft Entra ID JWT resource-server profile
 
-Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81: 15 tests, 0 failures, 0 errors, 0 skipped. Cancellation, IT fulfillment, and audit history are not implemented yet.
+Requester workflow passed CI in run #58. The approver queue and approval/rejection slice passed CI in run #81. The cancellation, fulfillment, and audit implementation is committed and awaiting CI verification.
 
 ## Technology
 
@@ -77,8 +80,12 @@ The requester identity is derived from the token. New requests start in PENDING_
 | GET | /api/v1/requests | REQUESTER | List own requests |
 | GET | /api/v1/requests/{id} | REQUESTER | Retrieve own request |
 | GET | /api/v1/requests/pending-approval | APPROVER | List pending requests |
+| GET | /api/v1/requests/fulfillment | IT_FULFILLER | List approved requests awaiting fulfillment |
+| GET | /api/v1/requests/{id}/audit | REQUESTER (owner) | View own request audit history |
 | POST | /api/v1/requests/{id}/approve | APPROVER | Approve a pending request |
 | POST | /api/v1/requests/{id}/reject | APPROVER | Reject with a reason |
+| POST | /api/v1/requests/{id}/cancel | REQUESTER (owner) | Cancel own pending request |
+| POST | /api/v1/requests/{id}/fulfill | IT_FULFILLER | Mark approved request fulfilled |
 | GET | /api/v1/auth/me | Any authenticated user | Inspect identity and application roles |
 | GET | /api/v1/health | Public | Health check |
 
@@ -90,7 +97,7 @@ Reject example:
 
     {"reason":"Business justification does not explain the access need."}
 
-Only pending requests can be decided. A repeated decision returns HTTP 409. A requester cannot decide requests, and approvers cannot use requester-only list/detail endpoints. The approver queue is the supported review listing in this slice.
+Only pending requests can be approved, rejected, or cancelled; only approved requests can be fulfilled. Invalid/repeated transitions return HTTP 409. Requester identity and fulfiller/reviewer identity are derived from the authenticated principal. Audit history is visible only to the owning requester. Audit records are append-only through the application repository surface; each event is persisted in the same transaction as its state change.
 
 ## Tests
 
