@@ -28,7 +28,8 @@ Add new entries at the top. Preserve historical entries.
 
 ### Validation
 
-- Frontend CI has been added; record the first completed workflow result after it runs.
+- Frontend CI run #3 passed on commit 85769941d28835dc0b09ed27dd053aee248890b1: Node.js 22 dependency installation, strict TypeScript check (`tsc -b`), and Vite 7.1.12 production build all succeeded.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/49846437933.
 
 ### Resume point
 
