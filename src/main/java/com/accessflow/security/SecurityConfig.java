@@ -41,7 +41,7 @@ public class SecurityConfig {
  @Bean @Profile("local") AuthenticationManager authenticationManager(AuthenticationConfiguration c)throws Exception{return c.getAuthenticationManager();}
  @Bean @Profile("local") JwtEncoder localJwtEncoder(SecretKey key){return NimbusJwtEncoder.withSecretKey(key).algorithm(MacAlgorithm.HS256).build();}
  @Bean @Profile("local") JwtDecoder localJwtDecoder(SecretKey key){return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();}
- @Bean @Profile("local") SecretKey localJwtSecret(@Value("\${accessflow.security.jwt.secret}") String encoded) {
+ @Bean @Profile("local") SecretKey localJwtSecret(@Value("${accessflow.security.jwt.secret}") String encoded) {
   byte[] decoded=Base64.getDecoder().decode(encoded);if(decoded.length<32)throw new IllegalStateException("ACCESSFLOW_JWT_SECRET must decode to at least 32 bytes");
   return new SecretKeySpec(decoded,"HmacSHA256");
  }
