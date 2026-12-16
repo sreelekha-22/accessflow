@@ -19,3 +19,7 @@ Thumbs.db
 .env.*
 !.env.example
 *.log
+
+# Frontend build output
+node_modules/
+dist/
