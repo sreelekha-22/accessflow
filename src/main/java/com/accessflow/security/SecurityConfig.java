@@ -25,6 +25,7 @@ public class SecurityConfig {
   return http.csrf(csrf->csrf.disable()).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a.requestMatchers("/api/v1/health","/api/v1/auth/token").permitAll()
     .requestMatchers(HttpMethod.POST,"/api/v1/requests").hasRole("REQUESTER")
+    .requestMatchers(HttpMethod.GET,"/api/v1/requests/pending-approval").hasRole("APPROVER")
     .requestMatchers(HttpMethod.POST,"/api/v1/requests/*/approve","/api/v1/requests/*/reject").hasRole("APPROVER")
     .requestMatchers(HttpMethod.GET,"/api/v1/requests","/api/v1/requests/**").hasRole("REQUESTER")
     .anyRequest().authenticated())
@@ -32,8 +33,8 @@ public class SecurityConfig {
  }
  @Bean JwtAuthenticationConverter jwtAuthenticationConverter() {
   JwtAuthenticationConverter c=new JwtAuthenticationConverter();
-  c.setJwtGrantedAuthoritiesConverter(jwt->{List<String> roles=jwt.getClaimAsStringList("roles"); if(roles==null)return List.of();
-   Collection<GrantedAuthority> authorities=roles.stream().map(r->(GrantedAuthority)new SimpleGrantedAuthority("ROLE_"+r)).toList(); return authorities;});
+  c.setJwtGrantedAuthoritiesConverter(jwt->{List<String> roles=jwt.getClaimAsStringList("roles");if(roles==null)return List.of();
+   Collection<GrantedAuthority> authorities=roles.stream().map(r->(GrantedAuthority)new SimpleGrantedAuthority("ROLE_"+r)).toList();return authorities;});
   return c;
  }
  @Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
@@ -41,7 +42,7 @@ public class SecurityConfig {
  @Bean @Profile("local") JwtEncoder localJwtEncoder(SecretKey key){return NimbusJwtEncoder.withSecretKey(key).algorithm(MacAlgorithm.HS256).build();}
  @Bean @Profile("local") JwtDecoder localJwtDecoder(SecretKey key){return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();}
  @Bean @Profile("local") SecretKey localJwtSecret(@Value("\${accessflow.security.jwt.secret}") String encoded) {
-  byte[] decoded=Base64.getDecoder().decode(encoded); if(decoded.length<32)throw new IllegalStateException("ACCESSFLOW_JWT_SECRET must decode to at least 32 bytes");
+  byte[] decoded=Base64.getDecoder().decode(encoded);if(decoded.length<32)throw new IllegalStateException("ACCESSFLOW_JWT_SECRET must decode to at least 32 bytes");
   return new SecretKeySpec(decoded,"HmacSHA256");
  }
 }
