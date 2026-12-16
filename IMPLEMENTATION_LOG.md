@@ -32,13 +32,15 @@ Add new entries at the top. Preserve historical entries.
 
 ### Validation
 
-- Source code and integration tests committed.
-- GitHub Actions run #75 is pending/in progress at the time of this log update.
-- Do not describe this milestone as CI-passed until run #75 succeeds.
+- First CI attempt failed at compilation because the JWT property placeholder contained an illegal Java escape. Corrected the annotation to use the normal Spring property placeholder.
+- GitHub Actions run #81 passed for commit 1f85599de481b31c43c0c249d4add7b3428ce220.
+- Maven verify: BUILD SUCCESS; 15 tests, 0 failures, 0 errors, 0 skipped.
+- AccessRequestIntegrationTest: 10 tests covering requester and approver workflows.
+- Run URL: https://github.com/sreelekha-22/accessflow/actions/runs/49746505326
 
 ### Resume point
 
-Verify run #75 and correct any failures. Then implement requester cancellation and IT fulfillment.
+Implement requester cancellation and IT fulfillment with role checks and state-transition tests.
 
 ---
 
