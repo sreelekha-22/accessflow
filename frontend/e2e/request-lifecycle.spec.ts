@@ -17,6 +17,20 @@ async function signIn(page: Page, username: string, password: string | undefined
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+
+async function submitRequest(page: Page, resource: string) {
+  await page.getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "New request" }).click();
+  await page.getByLabel("Resource name").fill(resource);
+  await page.getByLabel("Access level").selectOption("READ_ONLY");
+  await page.getByLabel("Business justification")
+    .fill("End-to-end verification of the AccessFlow request lifecycle.");
+  await page.getByRole("button", { name: /Submit request/ }).click();
+  await expect(page.locator(".notice"))
+    .toContainText("Your access request was submitted for approval.");
+  await expect(page.getByRole("heading", { name: resource })).toBeVisible();
+}
+
 async function signOut(page: Page) {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Welcome to AccessFlow" })).toBeVisible();
@@ -67,4 +81,57 @@ test("requester submission → approver decision → IT fulfillment → requeste
   await expect(history).toContainText("SUBMITTED");
   await expect(history).toContainText("APPROVED");
   await expect(history).toContainText("FULFILLED");
+});
+
+
+test("requester cancellation, approver rejection, and role-based API denial", async ({ page }) => {
+  const cancelledResource = `E2E Cancelled Resource ${Date.now()}`;
+  const rejectedResource = `E2E Rejected Resource ${Date.now()}`;
+  const rejectionReason = "The request needs a named business owner.";
+
+  await signIn(page, "requester", passwords.requester);
+  await submitRequest(page, cancelledResource);
+
+  const cancelledRow = page.locator(".request-row")
+    .filter({ has: page.getByRole("heading", { name: cancelledResource }) });
+  await cancelledRow.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(".notice")).toContainText("Request cancelled.");
+  await expect(cancelledRow).toContainText("Cancelled");
+
+  await submitRequest(page, rejectedResource);
+
+  // A valid requester token must not access the approver-only queue.
+  const requesterToken = await page.evaluate(() => localStorage.getItem("accessflow.accessToken"));
+  expect(requesterToken).toBeTruthy();
+  const forbiddenQueue = await page.request.get("http://127.0.0.1:8080/api/v1/requests/pending-approval", {
+    headers: { Authorization: `Bearer ${requesterToken}` }
+  });
+  expect(forbiddenQueue.status()).toBe(403);
+  await signOut(page);
+
+  await signIn(page, "approver", passwords.approver);
+  const rejectedRow = page.locator(".request-row")
+    .filter({ has: page.getByRole("heading", { name: rejectedResource }) });
+  await expect(rejectedRow).toBeVisible();
+  await rejectedRow.getByRole("textbox", { name: `Rejection reason for ${rejectedResource}` })
+    .fill(rejectionReason);
+  await rejectedRow.getByRole("button", { name: "Reject" }).click();
+  await expect(page.locator(".notice")).toContainText("Request rejected.");
+  await signOut(page);
+
+  await signIn(page, "requester", passwords.requester);
+  const requesterCancelledRow = page.locator(".request-row")
+    .filter({ has: page.getByRole("heading", { name: cancelledResource }) });
+  const requesterRejectedRow = page.locator(".request-row")
+    .filter({ has: page.getByRole("heading", { name: rejectedResource }) });
+  await expect(requesterCancelledRow).toContainText("Cancelled");
+  await expect(requesterRejectedRow).toContainText("Rejected");
+  await expect(requesterRejectedRow).toContainText(rejectionReason);
+
+  await requesterCancelledRow.getByRole("button", { name: "History" }).click();
+  await expect(page.locator(".timeline")).toContainText("CANCELLED");
+  await page.locator(".audit-panel").getByRole("button", { name: /Close/ }).click();
+  await requesterRejectedRow.getByRole("button", { name: "History" }).click();
+  await expect(page.locator(".timeline")).toContainText("REJECTED");
+  await expect(page.locator(".timeline")).toContainText(rejectionReason);
 });
