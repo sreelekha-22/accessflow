@@ -18,16 +18,18 @@ public class LocalUserConfiguration {
     UserDetailsService localUserDetailsService(
             PasswordEncoder passwordEncoder,
             @Value("${accessflow.local-users.requester-password}") String requesterPassword,
+            @Value("${accessflow.local-users.requester2-password:${accessflow.local-users.requester-password}}") String requester2Password,
             @Value("${accessflow.local-users.approver-password}") String approverPassword,
             @Value("${accessflow.local-users.fulfiller-password}") String fulfillerPassword,
             @Value("${accessflow.local-users.admin-password}") String adminPassword) {
 
         UserDetails requester = user("requester", requesterPassword, "REQUESTER", passwordEncoder);
+        UserDetails requester2 = user("requester2", requester2Password, "REQUESTER", passwordEncoder);
         UserDetails approver = user("approver", approverPassword, "APPROVER", passwordEncoder);
         UserDetails fulfiller = user("fulfiller", fulfillerPassword, "IT_FULFILLER", passwordEncoder);
         UserDetails admin = user("admin", adminPassword, "ADMIN", passwordEncoder);
 
-        return new InMemoryUserDetailsManager(requester, approver, fulfiller, admin);
+        return new InMemoryUserDetailsManager(requester, requester2, approver, fulfiller, admin);
     }
 
     private UserDetails user(
