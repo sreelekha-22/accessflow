@@ -37,7 +37,7 @@ Frontend component/API tests and production build:
     npm test
     npm run build
 
-The frontend suite contains four API-client tests (JWT login contract, Bearer-token attachment, rejection payload, HTTP 401 cleanup) and five React component tests (requester navigation/submission, approver rejection, IT fulfillment, keyboard navigation). Frontend CI run #23 passed all nine tests plus strict TypeScript checking and the production build. Axe-based accessibility scanning and full browser/API end-to-end tests remain future work.
+The frontend suite contains four API-client tests, five React component tests, and two axe-core accessibility scans for sign-in and the requester dashboard (11 tests total). Frontend CI run #25 passed all tests, strict TypeScript checking, and the production build. Automated scans currently exclude color-contrast; manually verify contrast and screen-reader behavior. Full browser/API end-to-end tests remain future work.
 
 GitHub Actions runs the frontend TypeScript/build check when frontend files change.
 
