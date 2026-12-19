@@ -209,3 +209,25 @@ test("a second requester cannot read, cancel, or inspect another user's request"
   await expect(page.locator(".notice")).toContainText("Request cancelled.");
   await expect(ownerRow).toContainText("Cancelled");
 });
+
+
+test("requester dashboard remains usable at phone, tablet, and desktop widths", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "requester", passwords.requester);
+  await expect(page.getByRole("heading", { name: "Your access requests" })).toBeVisible();
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 900 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(page.getByRole("heading", { name: "Your access requests" })).toBeVisible();
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasHorizontalOverflow, `Unexpected page overflow at ${viewport.width}px`).toBe(false);
+  }
+
+  await expectNoBrowserAxeViolations(page);
+});
