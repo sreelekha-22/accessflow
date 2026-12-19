@@ -6,7 +6,7 @@
 
 ## Current state
 
-**Phase:** Backend request lifecycle, audit, concurrency protection, and database migrations are CI-verified. Initial React frontend production build is also CI-verified.
+**Phase:** Backend lifecycle, audit, concurrency protection, and migrations are CI-verified. The React frontend workflows, component tests, accessibility basics, and production build are also CI-verified.
 
 ## Frontend — implemented and CI-verified
 
@@ -19,8 +19,11 @@
 - [x] Added Vite development proxy to the Spring Boot API.
 - [x] Added a dedicated GitHub Actions frontend build workflow.
 - [x] Strict TypeScript and Vite production build passed Frontend CI run #3 (Node.js 22; 68 packages installed; build completed successfully).
-- [x] Added four frontend API-client tests covering JWT login contract, Bearer-token attachment, rejection payload, and HTTP 401 token cleanup; Frontend CI run #8 passed all four.
-- [ ] Add component-level UI tests and keyboard/accessibility checks.
+- [x] Added four frontend API-client tests covering JWT login contract, Bearer-token attachment, rejection payload, and HTTP 401 token cleanup.
+- [x] Added five React component tests covering requester navigation/submission, approver rejection, IT fulfillment, and keyboard navigation.
+- [x] Added explicit accessible names for navigation, live announcements for loading states, visible keyboard focus, and reduced-motion support.
+- [x] Frontend CI run #23 passed: 2 test files, 9 tests, strict TypeScript check, and Vite production build.
+- [ ] Add automated accessibility scanning (axe) and browser-level end-to-end workflow tests.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
@@ -98,10 +101,10 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Frontend CI verification
 
-- Frontend CI run #3 passed: Node.js 22, dependency installation, `tsc -b`, and Vite production build.
-- Frontend CI run #8 passed: 1 test file, 4 tests passed; strict TypeScript check and Vite 7.1.12 production build also passed.
-- https://github.com/sreelekha-22/accessflow/actions/runs/49846844969
-- Earlier build-only run: https://github.com/sreelekha-22/accessflow/actions/runs/49846437933
+- Frontend CI run #23 passed: 2 test files, 9 tests passed (4 API-client tests + 5 React component tests); strict TypeScript check and Vite 7.1.12 production build also passed.
+- Verified commit: 20978507bd7f603de75df97549be2f4a47563afd.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488402197
+- Earlier build-only and API-only verification history is retained in GitHub Actions.
 
 ## CI verification history
 
@@ -141,14 +144,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Add component-level UI tests and improve keyboard/accessibility coverage.
+1. Add axe-based accessibility scanning and browser-level end-to-end tests against the real Spring Boot API and PostgreSQL.
 2. Decide whether approver assignment/routing is needed by the MVP.
 3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
 4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend scaffold and role-specific workflow screens are committed. Four API-client tests, strict TypeScript checking, and the Vite production build passed Frontend CI run #8. Next add component-level UI tests and harden keyboard/accessibility and error states. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows and nine frontend tests are committed. Frontend CI run #23 passed all nine tests, strict TypeScript checking, and the Vite production build. Next add axe-based accessibility scanning and real-browser end-to-end coverage. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
