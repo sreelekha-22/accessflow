@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import App from "./App";
 import { authApi, requestApi } from "./api";
 import type { AccessRequest, CurrentUser } from "./api";
@@ -127,6 +128,26 @@ describe("AccessFlow role-based application", () => {
     const actor = await signIn({ username: "approver", roles: ["APPROVER"] });
     await actor.tab();
     expect(screen.getByRole("button", { name: "Approval queue" })).toHaveFocus();
+  });
+
+  it("has no WCAG A/AA violations on the sign-in screen", async () => {
+    const { container } = render(<App />);
+    const results = await axe.run(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+      rules: { "color-contrast": { enabled: false } }
+    });
+
+    expect(results.violations.map(violation => `${violation.id}: ${violation.help}`)).toEqual([]);
+  });
+
+  it("has no WCAG A/AA violations on the requester dashboard", async () => {
+    await signIn({ username: "sreelekha", roles: ["REQUESTER"] });
+    const results = await axe.run(document.querySelector(".app-shell") as HTMLElement, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+      rules: { "color-contrast": { enabled: false } }
+    });
+
+    expect(results.violations.map(violation => `${violation.id}: ${violation.help}`)).toEqual([]);
   });
 
 });
