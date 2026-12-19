@@ -24,9 +24,11 @@
 - [x] Added explicit accessible names for navigation, live announcements for loading states, visible keyboard focus, and reduced-motion support.
 - [x] Added axe-core WCAG 2.0 A/AA and WCAG 2.1 AA scans for sign-in and requester dashboard; color-contrast is excluded from automated scans and needs manual verification.
 - [x] Frontend CI run #25 passed: 2 test files, 11 tests, strict TypeScript check, Vite production build, and both axe scans.
-- [x] Added a Playwright Chromium end-to-end test that runs against a real Spring Boot API and PostgreSQL, covering requester submission → approver approval → IT fulfillment → requester audit verification.
-- [x] Browser E2E CI run #9 passed: Chromium workflow completed successfully; browser test passed in 3.1 seconds.
-- [ ] Expand browser coverage for rejection, cancellation, and role/ownership denial; manually verify contrast and screen-reader behavior.
+- [x] Added Playwright Chromium end-to-end tests against a real Spring Boot API and PostgreSQL.
+- [x] Happy path: requester submission → approver approval → IT fulfillment → requester audit verification.
+- [x] Negative/workflow path: requester cancellation, approver rejection with reason, audit verification, and requester-token denial (HTTP 403) for the approver-only queue.
+- [x] Browser E2E CI run #11 passed both scenarios (2 tests, 0 failures); the two browser scenarios completed in 6.2 seconds total.
+- [ ] Add a second requester identity to test cross-owner data isolation end-to-end; manually verify contrast and screen-reader behavior.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
@@ -104,10 +106,12 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Browser end-to-end verification
 
-- Browser E2E run #9 passed on commit `bd42f3aacc5ec4253bde70973588d8c4a3e91da1`.
-- Chromium test: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
-- Runs against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
-- Browser test passed in 3.1 seconds; full workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489188639
+- Latest Browser E2E run #11 passed on commit `6d567ddd3c7c95f75835834b9c0bc1de1f038d86`.
+- Scenario 1: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
+- Scenario 2: requester submits and cancels one request, submits another, receives HTTP 403 when attempting the approver-only queue, approver rejects with a reason, requester verifies both final states and audit events.
+- Both Chromium scenarios passed (2 tests, 0 failures; 6.2 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
+- Earlier happy-path-only run: https://github.com/sreelekha-22/accessflow/actions/runs/50489188639
 
 ## Frontend CI verification
 
@@ -154,14 +158,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Expand real-browser tests to cover rejection, cancellation, invalid-role access, and requester ownership boundaries; manually verify color contrast and screen-reader behavior.
+1. Add cross-requester ownership-isolation coverage (requires a second local requester identity) and manually verify color contrast and screen-reader behavior.
 2. Decide whether approver assignment/routing is needed by the MVP.
 3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
 4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and one real-browser end-to-end happy path are committed. Frontend CI run #33 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #9 passed the full requester → approver → fulfiller → audit flow against Spring Boot and PostgreSQL. Next expand E2E negative paths and manually verify contrast/screen-reader behavior. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and two real-browser end-to-end scenarios are committed. Frontend CI run #36 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #11 passed the full request lifecycle plus cancellation/rejection and role-denial scenarios against Spring Boot and PostgreSQL. Next add cross-requester ownership-isolation coverage and manually verify contrast/screen-reader behavior. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
