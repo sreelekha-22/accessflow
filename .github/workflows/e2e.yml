@@ -43,6 +43,7 @@ jobs:
       DB_USERNAME: accessflow
       DB_PASSWORD: accessflow-local
       ACCESSFLOW_REQUESTER_PASSWORD: Requester-E2E-Password-123!
+      ACCESSFLOW_REQUESTER2_PASSWORD: Requester2-E2E-Password-123!
       ACCESSFLOW_APPROVER_PASSWORD: Approver-E2E-Password-123!
       ACCESSFLOW_FULFILLER_PASSWORD: Fulfiller-E2E-Password-123!
       ACCESSFLOW_ADMIN_PASSWORD: Admin-E2E-Password-123!
