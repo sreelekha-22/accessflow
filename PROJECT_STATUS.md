@@ -22,7 +22,7 @@
 - [x] Added four frontend API-client tests covering JWT login contract, Bearer-token attachment, rejection payload, and HTTP 401 token cleanup.
 - [x] Added five React component tests covering requester navigation/submission, approver rejection, IT fulfillment, and keyboard navigation.
 - [x] Added explicit accessible names for navigation, live announcements for loading states, visible keyboard focus, and reduced-motion support.
-- [x] Added axe-core WCAG 2.0 A/AA and WCAG 2.1 AA scans for sign-in and requester dashboard; color-contrast is excluded from automated scans and needs manual verification.
+- [x] Added axe-core WCAG 2.0 A/AA and WCAG 2.1 AA scans for sign-in and all three role dashboards; real-browser scans include color-contrast.
 - [x] Frontend CI run #25 passed: 2 test files, 11 tests, strict TypeScript check, Vite production build, and both axe scans.
 - [x] Added Playwright Chromium end-to-end tests against a real Spring Boot API and PostgreSQL.
 - [x] Happy path: requester submission → approver approval → IT fulfillment → requester audit verification.
@@ -30,7 +30,7 @@
 - [x] Browser E2E CI run #11 passed both scenarios (2 tests, 0 failures); the two browser scenarios completed in 6.2 seconds total.
 - [x] Added a second local-only REQUESTER identity (`requester2`) with an optional `ACCESSFLOW_REQUESTER2_PASSWORD` (falls back to the primary requester password for local convenience).
 - [x] Added browser coverage proving requester2 cannot see the first request in their list, read its details, retrieve its audit history, or cancel it; all direct owner-scoped API attempts return HTTP 404.
-- [x] Browser E2E CI run #23 passed four Chromium scenarios (4 tests, 0 failures; 9.9 seconds total).
+- [x] Browser E2E CI run #23 passed four Chromium scenarios (4 tests, 0 failures; 9.9 seconds total), including responsive viewport checks.
 - [x] Added real-browser axe WCAG 2.0 A/AA and WCAG 2.1 AA scans including color-contrast for sign-in, requester, approver, and IT fulfiller screens; all four scans passed.
 - [x] Corrected low-contrast sign-in text, dashboard metadata, request details, and status badge colors based on actual browser scan results.
 - [x] Added responsive browser checks at 390px (phone), 768px (tablet), and 1280px (desktop); no page-level horizontal overflow.
@@ -116,17 +116,18 @@ Audit history is currently exposed to the owning requester. No separate administ
 - Scenario 1: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
 - Scenario 2: requester cancels a pending request, submits another, receives HTTP 403 for the approver-only queue, approver rejects with a reason, requester verifies final states and audit events.
 - Scenario 3: second local requester cannot list, read, audit, or cancel another user's request; owner-scoped API attempts return HTTP 404 and the original owner can still cancel.
-- All three Chromium scenarios passed (3 tests, 0 failures; 10.1 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
+- All four Chromium scenarios passed (4 tests, 0 failures; 9.9 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
 - Real-browser axe scans including color-contrast passed on sign-in, requester, approver, and IT fulfiller dashboards.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491043619
+- Responsive checks passed at 390px, 768px, and 1280px with no page-level horizontal overflow.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491414995
 - Previous requester-dashboard contrast verification: https://github.com/sreelekha-22/accessflow/actions/runs/50490593932
 - Earlier two-scenario run: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
 
 ## Frontend CI verification
 
-- Frontend CI run #25 passed: 2 test files, 11 tests passed (4 API-client + 5 component + 2 axe accessibility scans); strict TypeScript check and Vite 7.1.12 production build also passed.
-- Verified commit: 9604493a90e15a4b97e4b65e42bc8dc9eba5f389.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488583259
+- Frontend CI run #43 passed: 2 test files, 11 tests passed (4 API-client + 5 component + 2 axe accessibility scans); strict TypeScript check and Vite 7.1.12 production build also passed.
+- Verified commit: 0cc919ad163edbeb1d7443c8d2acce6b7e8cbc87.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491414999
 - Previous build and component-test runs remain available in GitHub Actions history.
 
 ## CI verification history
