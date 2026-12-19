@@ -4,6 +4,40 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — PostgreSQL-backed Playwright browser workflow
+
+**Type:** End-to-end integration verification
+
+### Added
+
+- Added Playwright and a dedicated Chromium browser-test configuration.
+- Added a real-browser test that signs in as the requester, submits a request, signs in as the approver and approves it, signs in as IT fulfiller and marks it fulfilled, then signs in as requester and verifies the final status and audit events.
+- Added a separate GitHub Actions workflow with PostgreSQL 16, Java 21, Node.js 22, an ephemeral JWT signing key, temporary local test accounts, and a live Spring Boot process.
+- Added strict TypeScript checking for Playwright configuration and test files.
+- Scoped Vitest to `frontend/src` so browser specs are not incorrectly executed in jsdom.
+- Pinned the browser E2E runner to Ubuntu 24.04 because the selected Playwright version does not support the newer ubuntu-latest image.
+- Corrected Playwright assertions to target the notification banner while the list's accessible loading announcement is also present.
+
+### Validation
+
+- Browser E2E run #9 passed on commit `bd42f3aacc5ec4253bde70973588d8c4a3e91da1`.
+- Chromium browser scenario passed: requester submit → approver approve → IT fulfill → requester audit.
+- Browser scenario execution: 3.1 seconds; workflow completed successfully.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489188639
+- Frontend CI run #34 passed: 11 tests, strict TypeScript and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489188583
+
+### Remaining
+
+- Add real-browser rejection, cancellation, and role/ownership-denial scenarios.
+- Manually verify color contrast and screen-reader behavior.
+
+### Resume point
+
+Expand Playwright coverage for negative and authorization paths without replacing the completed backend lifecycle.
+
+---
+
 ## 2026-12-19 — Automated accessibility scans
 
 **Type:** Frontend accessibility verification
