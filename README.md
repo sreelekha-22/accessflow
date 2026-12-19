@@ -37,7 +37,7 @@ Frontend component/API tests and production build:
     npm test
     npm run build
 
-The frontend suite contains four API-client tests, five React component tests, and two axe-core accessibility scans for sign-in and the requester dashboard (11 tests total). Frontend CI run #33 passed all tests, strict TypeScript checking, and the production build. Automated scans currently exclude color-contrast; manually verify contrast and screen-reader behavior. A Playwright Chromium test also passed the full requester → approver → IT fulfiller → audit workflow against a real Spring Boot API and PostgreSQL instance in [Browser E2E run #9](https://github.com/sreelekha-22/accessflow/actions/runs/50489188639).
+The frontend suite contains four API-client tests, five React component tests, and two axe-core accessibility scans for sign-in and the requester dashboard (11 tests total). Frontend CI run #33 passed all tests, strict TypeScript checking, and the production build. Automated scans currently exclude color-contrast; manually verify contrast and screen-reader behavior. Two Playwright Chromium scenarios passed against a real Spring Boot API and PostgreSQL: full requester → approver → IT fulfiller → audit workflow, plus cancellation, rejection, and requester-token HTTP 403 authorization denial. See [Browser E2E run #11](https://github.com/sreelekha-22/accessflow/actions/runs/50489400426). Cross-requester ownership isolation and manual contrast/screen-reader checks remain future work.
 
 GitHub Actions runs frontend tests/build checks when frontend files change and runs a PostgreSQL-backed browser E2E workflow when application/frontend files change.
 
@@ -143,7 +143,7 @@ Browser E2E (requires a running local API + PostgreSQL, local role passwords, an
     npm run typecheck:e2e
     npm run test:e2e
 
-The E2E test creates a request, approves it, fulfills it, and verifies the audit trail through the browser. CI starts an isolated PostgreSQL service and Spring Boot process with temporary credentials. Backend unit/integration tests use H2; the PostgreSQL-backed migration and browser workflows run in CI.
+The E2E suite covers request submission/approval/fulfillment/audit, cancellation, rejection with reason, and role-based API denial through a real browser. CI starts an isolated PostgreSQL service and Spring Boot process with temporary credentials. Backend unit/integration tests use H2; the PostgreSQL-backed migration and browser workflows run in CI.
 
 ## Database and authentication notes
 
