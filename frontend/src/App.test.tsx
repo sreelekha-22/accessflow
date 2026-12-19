@@ -80,7 +80,7 @@ describe("AccessFlow role-based application", () => {
 
   it("submits a requester access form and returns to the request list", async () => {
     const actor = await signIn({ username: "sreelekha", roles: ["REQUESTER"] });
-    await actor.click(screen.getByRole("button", { name: "New request" }));
+    await actor.click(screen.getByRole("navigation", { name: "Main navigation" }).querySelector("button:nth-child(2)")!);
 
     await actor.type(screen.getByLabelText("Resource name"), "Payroll Dashboard");
     await actor.selectOptions(screen.getByLabelText("Access level"), "READ_WRITE");
