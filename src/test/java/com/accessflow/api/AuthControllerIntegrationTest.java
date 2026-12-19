@@ -61,6 +61,32 @@ class AuthControllerIntegrationTest {
                 .andExpect(jsonPath("$.roles[0]").value("REQUESTER"));
     }
 
+
+    @Test
+    void secondLocalRequesterUsesRequesterRoleAndFallbackPassword() throws Exception {
+        MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "requester2",
+                                  "password": "unit-test-requester-value"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String response = loginResult.getResponse().getContentAsString();
+        Matcher matcher = Pattern.compile("\"accessToken\"\\s*:\\s*\"([^\"]+)\"")
+                .matcher(response);
+        assertTrue(matcher.find(), "Login response should contain an access token");
+
+        mockMvc.perform(get("/api/v1/auth/me")
+                        .header("Authorization", "Bearer " + matcher.group(1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username").value("requester2"))
+                .andExpect(jsonPath("$.roles[0]").value("REQUESTER"));
+    }
+
     @Test
     void invalidCredentialsAreRejected() throws Exception {
         mockMvc.perform(post("/api/v1/auth/token")
