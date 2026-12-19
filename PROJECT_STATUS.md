@@ -23,7 +23,7 @@
 - [x] Added five React component tests covering requester navigation/submission, approver rejection, IT fulfillment, and keyboard navigation.
 - [x] Added explicit accessible names for navigation, live announcements for loading states, visible keyboard focus, and reduced-motion support.
 - [x] Added axe-core WCAG 2.0 A/AA and WCAG 2.1 AA scans for sign-in and all three role dashboards; real-browser scans include color-contrast.
-- [x] Frontend CI run #25 passed: 2 test files, 11 tests, strict TypeScript check, Vite production build, and both axe scans.
+- [x] Frontend CI run #43 passed: 2 test files, 11 tests, strict TypeScript check, Vite production build, and both axe scans.
 - [x] Added Playwright Chromium end-to-end tests against a real Spring Boot API and PostgreSQL.
 - [x] Happy path: requester submission → approver approval → IT fulfillment → requester audit verification.
 - [x] Negative/workflow path: requester cancellation, approver rejection with reason, audit verification, and requester-token denial (HTTP 403) for the approver-only queue.
