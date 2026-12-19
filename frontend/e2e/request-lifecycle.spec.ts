@@ -35,7 +35,7 @@ test("requester submission → approver decision → IT fulfillment → requeste
   await page.getByLabel("Business justification")
     .fill("End-to-end verification of the AccessFlow request lifecycle.");
   await page.getByRole("button", { name: /Submit request/ }).click();
-  await expect(page.getByRole("status"))
+  await expect(page.locator(".notice"))
     .toContainText("Your access request was submitted for approval.");
   await expect(page.getByRole("heading", { name: resource })).toBeVisible();
   await signOut(page);
@@ -46,7 +46,7 @@ test("requester submission → approver decision → IT fulfillment → requeste
   const approvalRow = page.locator(".request-row").filter({ has: page.getByRole("heading", { name: resource }) });
   await expect(approvalRow).toBeVisible();
   await approvalRow.getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByRole("status")).toContainText("Request approved.");
+  await expect(page.locator(".notice")).toContainText("Request approved.");
   await signOut(page);
 
   // IT fulfiller completes the approved request.
@@ -55,7 +55,7 @@ test("requester submission → approver decision → IT fulfillment → requeste
   const fulfillmentRow = page.locator(".request-row").filter({ has: page.getByRole("heading", { name: resource }) });
   await expect(fulfillmentRow).toBeVisible();
   await fulfillmentRow.getByRole("button", { name: "Mark fulfilled" }).click();
-  await expect(page.getByRole("status")).toContainText("Request marked as fulfilled.");
+  await expect(page.locator(".notice")).toContainText("Request marked as fulfilled.");
   await signOut(page);
 
   // Requester can see the final state and all three audit transitions.
