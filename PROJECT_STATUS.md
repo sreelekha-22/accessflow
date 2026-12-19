@@ -28,7 +28,10 @@
 - [x] Happy path: requester submission → approver approval → IT fulfillment → requester audit verification.
 - [x] Negative/workflow path: requester cancellation, approver rejection with reason, audit verification, and requester-token denial (HTTP 403) for the approver-only queue.
 - [x] Browser E2E CI run #11 passed both scenarios (2 tests, 0 failures); the two browser scenarios completed in 6.2 seconds total.
-- [ ] Add a second requester identity to test cross-owner data isolation end-to-end; manually verify contrast and screen-reader behavior.
+- [x] Added a second local-only REQUESTER identity (`requester2`) with an optional `ACCESSFLOW_REQUESTER2_PASSWORD` (falls back to the primary requester password for local convenience).
+- [x] Added browser coverage proving requester2 cannot see the first request in their list, read its details, retrieve its audit history, or cancel it; all direct owner-scoped API attempts return HTTP 404.
+- [x] Browser E2E CI run #17 passed all three Chromium scenarios (3 tests, 0 failures; 9.1 seconds total).
+- [ ] Manually verify contrast and screen-reader behavior.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
@@ -106,12 +109,13 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Browser end-to-end verification
 
-- Latest Browser E2E run #11 passed on commit `6d567ddd3c7c95f75835834b9c0bc1de1f038d86`.
+- Latest Browser E2E run #17 passed on commit `5e3fb34837d6e33f4f1ff1ef7355e8142a6fb458`.
 - Scenario 1: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
-- Scenario 2: requester submits and cancels one request, submits another, receives HTTP 403 when attempting the approver-only queue, approver rejects with a reason, requester verifies both final states and audit events.
-- Both Chromium scenarios passed (2 tests, 0 failures; 6.2 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
-- Earlier happy-path-only run: https://github.com/sreelekha-22/accessflow/actions/runs/50489188639
+- Scenario 2: requester cancels a pending request, submits another, receives HTTP 403 for the approver-only queue, approver rejects with a reason, requester verifies final states and audit events.
+- Scenario 3: second local requester cannot list, read, audit, or cancel another user's request; owner-scoped API attempts return HTTP 404 and the original owner can still cancel.
+- All three Chromium scenarios passed (3 tests, 0 failures; 9.1 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489949461
+- Earlier two-scenario run: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
 
 ## Frontend CI verification
 
@@ -158,14 +162,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Add cross-requester ownership-isolation coverage (requires a second local requester identity) and manually verify color contrast and screen-reader behavior.
+1. Manually verify color contrast and screen-reader behavior; then continue production Entra/MSAL planning when tenant/app-role configuration is available.
 2. Decide whether approver assignment/routing is needed by the MVP.
 3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
 4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and two real-browser end-to-end scenarios are committed. Frontend CI run #36 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #11 passed the full request lifecycle plus cancellation/rejection and role-denial scenarios against Spring Boot and PostgreSQL. Next add cross-requester ownership-isolation coverage and manually verify contrast/screen-reader behavior. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and three real-browser end-to-end scenarios are committed. Frontend CI run #37 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #17 passed lifecycle, cancellation/rejection/role-denial, and cross-requester ownership-isolation scenarios against Spring Boot and PostgreSQL. Next manually verify contrast/screen-reader behavior and continue production identity planning. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
