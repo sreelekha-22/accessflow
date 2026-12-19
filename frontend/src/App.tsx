@@ -226,7 +226,7 @@ function App() {
         <div className="workspace-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
           {views.map(item => (
-            <button key={item.id} className={`nav-item ${view === item.id ? "active" : ""}`} onClick={() => { setView(item.id); setSelected(null); }}>
+            <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} className={`nav-item ${view === item.id ? "active" : ""}`} onClick={() => { setView(item.id); setSelected(null); }}>
               <span className="nav-icon">{item.icon}</span>{item.label}
             </button>
           ))}
@@ -266,10 +266,10 @@ function App() {
             <div className="list-heading"><div><h2>{view === "my-requests" ? "Your access requests" : view === "approvals" ? "Requests awaiting your decision" : "Approved requests awaiting IT"}</h2><p className="muted">{requests.length} {requests.length === 1 ? "request" : "requests"} in this queue</p></div>
               {isRequester && view === "my-requests" && <button className="button button-primary" onClick={() => setView("new-request")}>+ New request</button>}
             </div>
-            {loading ? <div className="empty-state">Loading requests…</div> : requests.length === 0 ? (
+            {loading ? <div className="empty-state" role="status" aria-live="polite" aria-busy="true">Loading requests…</div> : requests.length === 0 ? (
               <div className="empty-state"><div className="empty-icon">✓</div><h3>You're all caught up</h3><p className="muted">There are no requests to show right now.</p></div>
             ) : (
-              <div className="request-list">
+              <div className="request-list" aria-label="Access requests">
                 {requests.map(item => (
                   <article className="request-row" key={item.id}>
                     <div className="request-main">
@@ -297,7 +297,7 @@ function App() {
         {selected && view === "my-requests" && (
           <section className="panel audit-panel">
             <div className="list-heading"><div><p className="eyebrow">REQUEST HISTORY</p><h2>{selected.targetResource}</h2></div><button className="button button-quiet" onClick={() => setSelected(null)}>Close ×</button></div>
-            {auditLoading ? <p className="muted">Loading audit history…</p> : audit.length === 0 ? <p className="muted">No history is available.</p> : <div className="timeline">{audit.map(event => <div className="timeline-event" key={event.id}><span className="timeline-dot" /><div><strong>{event.action.replaceAll("_", " ")}</strong><p>{event.actorId} · {event.actorRole.replaceAll("_", " ")}</p><span>{formatDate(event.occurredAt)}</span>{event.reason && <p className="muted">{event.reason}</p>}</div><StatusPill status={event.newStatus} /></div>)}</div>}
+            {auditLoading ? <p className="muted" role="status" aria-live="polite" aria-busy="true">Loading audit history…</p> : audit.length === 0 ? <p className="muted">No history is available.</p> : <div className="timeline">{audit.map(event => <div className="timeline-event" key={event.id}><span className="timeline-dot" /><div><strong>{event.action.replaceAll("_", " ")}</strong><p>{event.actorId} · {event.actorRole.replaceAll("_", " ")}</p><span>{formatDate(event.occurredAt)}</span>{event.reason && <p className="muted">{event.reason}</p>}</div><StatusPill status={event.newStatus} /></div>)}</div>}
           </section>
         )}
         <footer className="page-footer">AccessFlow <span>·</span> Internal access management <span>·</span> Development environment</footer>
