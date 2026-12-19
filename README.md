@@ -6,7 +6,7 @@ AccessFlow is an internal IT access-request-management application. Its MVP work
 
 - Java 21 / Spring Boot 4.2.0 modular monolith
 - Local JWT login and Bearer-token validation
-- Local development roles: REQUESTER, APPROVER, IT_FULFILLER, ADMIN
+- Local development roles: REQUESTER (two local accounts), APPROVER, IT_FULFILLER, ADMIN
 - PostgreSQL persistence using Spring Data JPA
 - Request submission and requester-scoped retrieval
 - Approver queue, approval, and rejection endpoints
@@ -37,7 +37,7 @@ Frontend component/API tests and production build:
     npm test
     npm run build
 
-The frontend suite contains four API-client tests, five React component tests, and two axe-core accessibility scans for sign-in and the requester dashboard (11 tests total). Frontend CI run #33 passed all tests, strict TypeScript checking, and the production build. Automated scans currently exclude color-contrast; manually verify contrast and screen-reader behavior. Two Playwright Chromium scenarios passed against a real Spring Boot API and PostgreSQL: full requester → approver → IT fulfiller → audit workflow, plus cancellation, rejection, and requester-token HTTP 403 authorization denial. See [Browser E2E run #11](https://github.com/sreelekha-22/accessflow/actions/runs/50489400426). Cross-requester ownership isolation and manual contrast/screen-reader checks remain future work.
+The frontend suite contains four API-client tests, five React component tests, and two axe-core accessibility scans for sign-in and the requester dashboard (11 tests total). Frontend CI run #33 passed all tests, strict TypeScript checking, and the production build. Automated scans currently exclude color-contrast; manually verify contrast and screen-reader behavior. Three Playwright Chromium scenarios passed against a real Spring Boot API and PostgreSQL: full requester → approver → IT fulfiller → audit workflow; cancellation, rejection, and requester-token HTTP 403 role denial; and cross-requester isolation (no list/detail/audit/cancel access for a second requester). See [Browser E2E run #17](https://github.com/sreelekha-22/accessflow/actions/runs/50489949461). Manual contrast/screen-reader checks remain future work.
 
 GitHub Actions runs frontend tests/build checks when frontend files change and runs a PostgreSQL-backed browser E2E workflow when application/frontend files change.
 
@@ -138,6 +138,7 @@ Browser E2E (requires a running local API + PostgreSQL, local role passwords, an
     cd frontend
     npx playwright install chromium
     $env:ACCESSFLOW_E2E_REQUESTER_PASSWORD = $env:ACCESSFLOW_REQUESTER_PASSWORD
+    $env:ACCESSFLOW_E2E_REQUESTER2_PASSWORD = $env:ACCESSFLOW_REQUESTER2_PASSWORD
     $env:ACCESSFLOW_E2E_APPROVER_PASSWORD = $env:ACCESSFLOW_APPROVER_PASSWORD
     $env:ACCESSFLOW_E2E_FULFILLER_PASSWORD = $env:ACCESSFLOW_FULFILLER_PASSWORD
     npm run typecheck:e2e
@@ -149,7 +150,7 @@ The E2E suite covers request submission/approval/fulfillment/audit, cancellation
 
 Flyway V1/V2 migrations create the access-request and audit schema, and Hibernate runs with ddl-auto=validate. CI verifies migrations against H2 and PostgreSQL 16.16, including baselining an existing schema at version 1 and applying additive V2. The latest run passed 26 tests (0 failures). Still rehearse the adoption procedure against a real backup before using it with important data. [Workflow](https://github.com/sreelekha-22/accessflow/actions/runs/49763958087).
 
-Local JWT accounts are development-only. Production authentication is intended to use Microsoft Entra ID SSO. See docs/security/AUTHENTICATION_AND_SSO.md. Never commit real secrets.
+Local JWT accounts are development-only. The optional `ACCESSFLOW_REQUESTER2_PASSWORD` configures a second local REQUESTER identity for ownership-isolation testing; if omitted it falls back to `ACCESSFLOW_REQUESTER_PASSWORD`. Production authentication is intended to use Microsoft Entra ID SSO. See docs/security/AUTHENTICATION_AND_SSO.md. Never commit real secrets.
 
 ## Repository workflow
 
