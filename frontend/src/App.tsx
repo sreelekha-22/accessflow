@@ -226,8 +226,8 @@ function App() {
         <div className="workspace-label">WORKSPACE</div>
         <nav aria-label="Main navigation">
           {views.map(item => (
-            <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} className={`nav-item ${view === item.id ? "active" : ""}`} onClick={() => { setView(item.id); setSelected(null); }}>
-              <span className="nav-icon">{item.icon}</span>{item.label}
+            <button key={item.id} type="button" aria-label={item.label} aria-current={view === item.id ? "page" : undefined} className={`nav-item ${view === item.id ? "active" : ""}`} onClick={() => { setView(item.id); setSelected(null); }}>
+              <span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}
             </button>
           ))}
         </nav>
