@@ -4,6 +4,42 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Cross-requester ownership isolation
+
+**Type:** Local identity fixture and end-to-end authorization verification
+
+### Added
+
+- Added a second local-only REQUESTER identity, `requester2`, to the in-memory development user configuration.
+- Added optional `ACCESSFLOW_REQUESTER2_PASSWORD`; it falls back to the primary local requester password if not supplied.
+- Added an authentication integration test verifying requester2 receives the REQUESTER role.
+- Added a third Playwright scenario: requester1 creates a request; requester2 cannot see it in their list, retrieve its details, retrieve its audit history, or cancel it; requester1 retains access and can cancel it.
+- Owner-scoped detail, audit, and cancel attempts by requester2 all return HTTP 404, avoiding disclosure of another user's record existence.
+
+### Validation
+
+- Maven CI run #221 passed after adding the second local identity and authentication test.
+- Browser E2E CI run #17 passed all 3 Chromium scenarios (0 failures; 9.1 seconds total).
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489949461
+- Verified commit: 5e3fb34837d6e33f4f1ff1ef7355e8142a6fb458.
+- Frontend CI run #37 passed: 11 tests, strict TypeScript, and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489673608
+
+### Security boundary
+
+- The second identity exists only in the `local` profile's in-memory user store for development and testing.
+- It does not add a production user store or change the planned Entra ID identity model.
+
+### Remaining
+
+- Manually verify color contrast and screen-reader behavior.
+
+### Resume point
+
+Perform manual accessibility checks and continue production identity planning when the organization's Entra tenant/app-role configuration is available.
+
+---
+
 ## 2026-12-19 — Expanded browser coverage for cancellation, rejection, and authorization
 
 **Type:** Real-browser workflow and security verification
