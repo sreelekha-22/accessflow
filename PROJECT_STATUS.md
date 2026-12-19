@@ -22,8 +22,9 @@
 - [x] Added four frontend API-client tests covering JWT login contract, Bearer-token attachment, rejection payload, and HTTP 401 token cleanup.
 - [x] Added five React component tests covering requester navigation/submission, approver rejection, IT fulfillment, and keyboard navigation.
 - [x] Added explicit accessible names for navigation, live announcements for loading states, visible keyboard focus, and reduced-motion support.
-- [x] Frontend CI run #23 passed: 2 test files, 9 tests, strict TypeScript check, and Vite production build.
-- [ ] Add automated accessibility scanning (axe) and browser-level end-to-end workflow tests.
+- [x] Added axe-core WCAG 2.0 A/AA and WCAG 2.1 AA scans for sign-in and requester dashboard; color-contrast is excluded from automated scans and needs manual verification.
+- [x] Frontend CI run #25 passed: 2 test files, 11 tests, strict TypeScript check, Vite production build, and both axe scans.
+- [ ] Add real-browser end-to-end workflow tests against the Spring Boot API and PostgreSQL.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
@@ -101,10 +102,10 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Frontend CI verification
 
-- Frontend CI run #23 passed: 2 test files, 9 tests passed (4 API-client tests + 5 React component tests); strict TypeScript check and Vite 7.1.12 production build also passed.
-- Verified commit: 20978507bd7f603de75df97549be2f4a47563afd.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488402197
-- Earlier build-only and API-only verification history is retained in GitHub Actions.
+- Frontend CI run #25 passed: 2 test files, 11 tests passed (4 API-client + 5 component + 2 axe accessibility scans); strict TypeScript check and Vite 7.1.12 production build also passed.
+- Verified commit: 9604493a90e15a4b97e4b65e42bc8dc9eba5f389.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488583259
+- Previous build and component-test runs remain available in GitHub Actions history.
 
 ## CI verification history
 
@@ -144,14 +145,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Add axe-based accessibility scanning and browser-level end-to-end tests against the real Spring Boot API and PostgreSQL.
+1. Add real-browser end-to-end tests against the real Spring Boot API and PostgreSQL; manually verify color contrast and screen-reader behavior.
 2. Decide whether approver assignment/routing is needed by the MVP.
 3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
 4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows and nine frontend tests are committed. Frontend CI run #23 passed all nine tests, strict TypeScript checking, and the Vite production build. Next add axe-based accessibility scanning and real-browser end-to-end coverage. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven frontend tests, and initial automated accessibility scans are committed. Frontend CI run #25 passed all eleven tests, strict TypeScript checking, and the Vite production build. Next add real-browser end-to-end coverage against the actual API/database and manually verify contrast/screen-reader behavior. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
