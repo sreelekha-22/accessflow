@@ -112,8 +112,8 @@ describe("AccessFlow role-based application", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Request rejected.");
   });
   it("shows the IT fulfiller queue and records fulfillment", async () => {
-    const actor = await signIn({ username: "it-operator", roles: ["IT_FULFILLER"] });
     vi.mocked(requestApi.fulfillment).mockResolvedValue([{ ...request, status: "APPROVED" }]);
+    const actor = await signIn({ username: "it-operator", roles: ["IT_FULFILLER"] });
 
     expect(await screen.findByRole("heading", { name: "Approved requests awaiting IT" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Finance Portal" })).toBeInTheDocument();
