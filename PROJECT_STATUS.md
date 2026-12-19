@@ -30,10 +30,10 @@
 - [x] Browser E2E CI run #11 passed both scenarios (2 tests, 0 failures); the two browser scenarios completed in 6.2 seconds total.
 - [x] Added a second local-only REQUESTER identity (`requester2`) with an optional `ACCESSFLOW_REQUESTER2_PASSWORD` (falls back to the primary requester password for local convenience).
 - [x] Added browser coverage proving requester2 cannot see the first request in their list, read its details, retrieve its audit history, or cancel it; all direct owner-scoped API attempts return HTTP 404.
-- [x] Browser E2E CI run #20 passed all three Chromium scenarios (3 tests, 0 failures; 10.1 seconds total).
-- [x] Added real-browser axe WCAG 2.0 A/AA and WCAG 2.1 AA scans including color-contrast for sign-in and requester dashboard; both passed in run #20.
-- [x] Corrected low-contrast sign-in and requester dashboard secondary text colors based on actual browser scan results.
-- [ ] Manually verify screen-reader behavior and expand browser axe scans to approver/fulfiller screens.
+- [x] Browser E2E CI run #22 passed all three Chromium scenarios (3 tests, 0 failures; 10.0 seconds total).
+- [x] Added real-browser axe WCAG 2.0 A/AA and WCAG 2.1 AA scans including color-contrast for sign-in, requester, approver, and IT fulfiller screens; all four scans passed in run #22.
+- [x] Corrected low-contrast sign-in text, dashboard metadata, request details, and status badge colors based on actual browser scan results.
+- [ ] Manually verify screen-reader behavior.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
 ## Implemented and previously CI-verified
@@ -111,14 +111,14 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Browser end-to-end verification
 
-- Latest Browser E2E run #20 passed on commit `d13cc552b92a8f23d13daaa961fa391b8fc59154`.
+- Latest Browser E2E run #22 passed on commit `4c283c820835238c931fe72eecde1ae3bc315b8b`.
 - Scenario 1: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
 - Scenario 2: requester cancels a pending request, submits another, receives HTTP 403 for the approver-only queue, approver rejects with a reason, requester verifies final states and audit events.
 - Scenario 3: second local requester cannot list, read, audit, or cancel another user's request; owner-scoped API attempts return HTTP 404 and the original owner can still cancel.
 - All three Chromium scenarios passed (3 tests, 0 failures; 10.1 seconds total) against a real Spring Boot process and PostgreSQL 16 service using ephemeral CI credentials.
-- Real-browser axe scans including color-contrast passed on sign-in and requester dashboard.
-- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50490593932
-- Previous owner-isolation run: https://github.com/sreelekha-22/accessflow/actions/runs/50489949461
+- Real-browser axe scans including color-contrast passed on sign-in, requester, approver, and IT fulfiller dashboards.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491043619
+- Previous requester-dashboard contrast verification: https://github.com/sreelekha-22/accessflow/actions/runs/50490593932
 - Earlier two-scenario run: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
 
 ## Frontend CI verification
@@ -166,14 +166,14 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Next tasks
 
-1. Manually verify screen-reader behavior and expand automated browser accessibility scans to approver/fulfiller dashboards; then continue production Entra/MSAL planning when tenant/app-role configuration is available.
+1. Manually verify screen-reader behavior; then continue production Entra/MSAL planning when tenant/app-role configuration is available.
 2. Decide whether approver assignment/routing is needed by the MVP.
 3. Complete Entra/MSAL configuration when tenant/app-registration details are available.
 4. Rehearse the legacy database baseline/adoption procedure against a real backup; strengthen audit database permissions and retention before production.
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and three real-browser end-to-end scenarios are committed. Frontend CI run #40 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #20 passed lifecycle, cancellation/rejection/role-denial, and cross-requester ownership-isolation scenarios against Spring Boot and PostgreSQL; real-browser axe scans including color contrast also passed on sign-in and requester dashboard. Next manually verify screen-reader behavior and scan approver/fulfiller dashboards. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and three real-browser end-to-end scenarios are committed. Frontend CI run #42 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #22 passed lifecycle, cancellation/rejection/role-denial, and cross-requester ownership-isolation scenarios against Spring Boot and PostgreSQL. Real-browser axe scans including color contrast passed on sign-in and all three role dashboards. Next manually verify screen-reader behavior. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
