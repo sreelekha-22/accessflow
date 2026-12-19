@@ -1,4 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import axe from "axe-core";
+
+declare global {
+  interface Window {
+    axe: typeof axe;
+  }
+}
 
 const passwords = {
   requester: process.env.ACCESSFLOW_E2E_REQUESTER_PASSWORD,
@@ -32,6 +39,22 @@ async function submitRequest(page: Page, resource: string) {
   await expect(page.getByRole("heading", { name: resource })).toBeVisible();
 }
 
+
+async function expectNoBrowserAxeViolations(page: Page) {
+  await page.addScriptTag({ content: axe.source });
+  const violations = await page.evaluate(async () => {
+    const results = await window.axe.run(document.body, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] }
+    });
+    return results.violations.map(violation => ({
+      id: violation.id,
+      help: violation.help,
+      targets: violation.nodes.map(node => node.target.join(" "))
+    }));
+  });
+  expect(violations).toEqual([]);
+}
+
 async function signOut(page: Page) {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Welcome to AccessFlow" })).toBeVisible();
@@ -40,9 +63,15 @@ async function signOut(page: Page) {
 test("requester submission → approver decision → IT fulfillment → requester audit", async ({ page }) => {
   const resource = `E2E Finance Portal ${Date.now()}`;
 
+  // Scan actual browser-rendered sign-in and dashboard screens, including color contrast.
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welcome to AccessFlow" })).toBeVisible();
+  await expectNoBrowserAxeViolations(page);
+
   // Requester creates a real record through the Spring Boot API.
   await signIn(page, "requester", passwords.requester);
   await expect(page.getByRole("heading", { name: "Your access requests" })).toBeVisible();
+  await expectNoBrowserAxeViolations(page);
   await page.getByRole("navigation", { name: "Main navigation" })
     .getByRole("button", { name: "New request" }).click();
   await page.getByLabel("Resource name").fill(resource);
