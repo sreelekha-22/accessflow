@@ -4,6 +4,38 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Real-browser color-contrast verification
+
+**Type:** Browser-rendered accessibility verification
+
+### Added
+
+- Extended Playwright tests to inject axe-core into Chromium and scan the actual rendered sign-in and requester dashboard screens.
+- Enabled WCAG 2.0 A/AA and WCAG 2.1 AA checks including the color-contrast rule (unlike jsdom scans, which still omit color contrast).
+- Fixed sign-in contrast issues in eyebrow, muted, and footnote text.
+- Fixed requester dashboard contrast issues in user metadata, secure indicator, empty-state text, and footer.
+- Chose a darker secondary text color and verified the rendered result in a real browser.
+
+### Validation
+
+- Browser E2E run #20 passed all 3 scenarios (0 failures; 10.1 seconds total) and both browser axe scans.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50490593932
+- Frontend CI run #40 passed: 11 unit/component/accessibility tests, strict TypeScript, and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50490593993
+- Maven CI run #229 passed.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50490593963
+
+### Remaining
+
+- Manually verify screen-reader behavior.
+- Extend real-browser axe scans to approver and IT fulfiller dashboards.
+
+### Resume point
+
+Extend browser accessibility checks to every role-specific screen, then perform a manual assistive-technology pass.
+
+---
+
 ## 2026-12-19 — Cross-requester ownership isolation
 
 **Type:** Local identity fixture and end-to-end authorization verification
