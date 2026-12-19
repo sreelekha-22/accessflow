@@ -23,3 +23,7 @@ Thumbs.db
 # Frontend build output
 node_modules/
 dist/
+
+# Browser end-to-end test artifacts
+frontend/test-results/
+frontend/playwright-report/
