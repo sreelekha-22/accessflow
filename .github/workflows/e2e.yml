@@ -88,6 +88,10 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium
 
+      - name: Type-check browser tests
+        working-directory: frontend
+        run: npm run typecheck:e2e
+
       - name: Run real-browser workflow
         working-directory: frontend
         env:
