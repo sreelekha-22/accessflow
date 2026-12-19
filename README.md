@@ -31,13 +31,13 @@ Run the API and PostgreSQL as described above, then in a second terminal:
 
 Open http://localhost:5173. The Vite development server proxies `/api` requests to the Spring Boot server at http://localhost:8080. Configure `VITE_API_BASE_URL` only when the API is hosted at a different origin; production hosting must also configure HTTPS, restrictive origins, and appropriate token storage. The current browser token storage is intended for this local development UI, not a production SSO deployment.
 
-Frontend production build and API-client tests:
+Frontend component/API tests and production build:
 
     cd frontend
     npm test
     npm run build
 
-The current API-client tests cover JWT login request shape, Bearer-token attachment, rejection payload shape, and automatic token clearing on HTTP 401.
+The frontend suite contains four API-client tests (JWT login contract, Bearer-token attachment, rejection payload, HTTP 401 cleanup) and five React component tests (requester navigation/submission, approver rejection, IT fulfillment, keyboard navigation). Frontend CI run #23 passed all nine tests plus strict TypeScript checking and the production build. Axe-based accessibility scanning and full browser/API end-to-end tests remain future work.
 
 GitHub Actions runs the frontend TypeScript/build check when frontend files change.
 
