@@ -4,6 +4,35 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Accessibility scans across every role dashboard
+
+**Type:** Full frontend browser accessibility coverage
+
+### Added
+
+- Extended the Chromium/axe-core checks from sign-in and requester dashboard to approver and IT fulfiller dashboards.
+- All four screens are scanned with WCAG 2.0 A/AA and WCAG 2.1 AA rules, including the real-browser color-contrast rule.
+- Corrected low-contrast request metadata and status badge text discovered on the approver dashboard.
+- The same shared styles improve status readability across requester and IT fulfilment views.
+
+### Validation
+
+- Browser E2E run #22 passed all 3 workflow scenarios and all 4 browser axe scans (3 tests, 0 failures; 10.0 seconds total).
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491043619
+- Verified commit: 4c283c820835238c931fe72eecde1ae3bc315b8b.
+- Frontend CI run #42 passed all 11 unit/component/accessibility tests, strict TypeScript, and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491043654
+
+### Remaining
+
+- Manual screen-reader verification.
+
+### Resume point
+
+Perform a manual screen-reader pass and verify the UI at supported responsive breakpoints.
+
+---
+
 ## 2026-12-19 — Real-browser color-contrast verification
 
 **Type:** Browser-rendered accessibility verification
