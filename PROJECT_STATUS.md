@@ -30,9 +30,10 @@
 - [x] Browser E2E CI run #11 passed both scenarios (2 tests, 0 failures); the two browser scenarios completed in 6.2 seconds total.
 - [x] Added a second local-only REQUESTER identity (`requester2`) with an optional `ACCESSFLOW_REQUESTER2_PASSWORD` (falls back to the primary requester password for local convenience).
 - [x] Added browser coverage proving requester2 cannot see the first request in their list, read its details, retrieve its audit history, or cancel it; all direct owner-scoped API attempts return HTTP 404.
-- [x] Browser E2E CI run #22 passed all three Chromium scenarios (3 tests, 0 failures; 10.0 seconds total).
-- [x] Added real-browser axe WCAG 2.0 A/AA and WCAG 2.1 AA scans including color-contrast for sign-in, requester, approver, and IT fulfiller screens; all four scans passed in run #22.
+- [x] Browser E2E CI run #23 passed four Chromium scenarios (4 tests, 0 failures; 9.9 seconds total).
+- [x] Added real-browser axe WCAG 2.0 A/AA and WCAG 2.1 AA scans including color-contrast for sign-in, requester, approver, and IT fulfiller screens; all four scans passed.
 - [x] Corrected low-contrast sign-in text, dashboard metadata, request details, and status badge colors based on actual browser scan results.
+- [x] Added responsive browser checks at 390px (phone), 768px (tablet), and 1280px (desktop); no page-level horizontal overflow.
 - [ ] Manually verify screen-reader behavior.
 - [ ] Implement production Entra/MSAL authentication only after tenant/app-role configuration is available.
 
@@ -111,7 +112,7 @@ Audit history is currently exposed to the owning requester. No separate administ
 
 ## Browser end-to-end verification
 
-- Latest Browser E2E run #22 passed on commit `4c283c820835238c931fe72eecde1ae3bc315b8b`.
+- Latest Browser E2E run #23 passed on commit `0cc919ad163edbeb1d7443c8d2acce6b7e8cbc87`.
 - Scenario 1: requester submits → approver approves → IT fulfiller marks fulfilled → requester verifies SUBMITTED/APPROVED/FULFILLED audit events.
 - Scenario 2: requester cancels a pending request, submits another, receives HTTP 403 for the approver-only queue, approver rejects with a reason, requester verifies final states and audit events.
 - Scenario 3: second local requester cannot list, read, audit, or cancel another user's request; owner-scoped API attempts return HTTP 404 and the original owner can still cancel.
@@ -173,7 +174,7 @@ Flyway/PostgreSQL verification — run #123:
 
 ## Resume point
 
-The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and three real-browser end-to-end scenarios are committed. Frontend CI run #42 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #22 passed lifecycle, cancellation/rejection/role-denial, and cross-requester ownership-isolation scenarios against Spring Boot and PostgreSQL. Real-browser axe scans including color contrast passed on sign-in and all three role dashboards. Next manually verify screen-reader behavior. Do not reimplement completed backend workflows.
+The backend request lifecycle is complete for the current MVP. The React frontend role-specific workflows, eleven unit/component/accessibility tests, and four real-browser scenarios are committed. Frontend CI run #43 passed all eleven tests, strict TypeScript checking, and the Vite production build. Browser E2E run #23 passed lifecycle, cancellation/rejection/role-denial, cross-requester ownership-isolation, and responsive viewport checks against Spring Boot and PostgreSQL. Real-browser axe scans including color contrast passed on sign-in and all three role dashboards. Next manually verify screen-reader behavior. Do not reimplement completed backend workflows.
 
 ## Milestone history
 
