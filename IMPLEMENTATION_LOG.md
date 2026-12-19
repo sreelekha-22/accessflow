@@ -4,6 +4,42 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — React component workflows and accessibility baseline
+
+**Type:** Frontend test coverage and accessibility improvements
+
+### Added
+
+- Added React Testing Library, user-event, and jest-dom with automatic cleanup between component tests.
+- Added requester component tests for role-aware navigation, own-request loading, and complete request submission.
+- Added approver component test for pending queue rendering and mandatory rejection-reason interaction.
+- Added IT fulfiller component test for approved queue rendering and fulfillment action.
+- Added keyboard-navigation smoke test for primary navigation.
+- Added explicit accessible labels to role navigation and marked decorative navigation icons as hidden from assistive technology.
+- Added polite live announcements for request and audit loading states.
+- Added visible focus styling and reduced-motion preference support.
+- Kept server-side Spring Security as the actual authorization boundary.
+
+### Validation
+
+- Frontend CI run #23 passed on commit 20978507bd7f603de75df97549be2f4a47563afd.
+- Vitest: 2 test files, 9 tests passed (4 API-client + 5 React component tests).
+- Strict TypeScript check passed.
+- Vite 7.1.12 production build passed.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488402197
+
+### Remaining frontend work
+
+- Add axe-based automated accessibility scanning and manually verify with screen readers.
+- Add browser-level end-to-end tests that exercise the frontend against the real API and PostgreSQL.
+- Production Entra/MSAL remains dependent on organization tenant and app-role configuration.
+
+### Resume point
+
+Add real-browser end-to-end coverage and automated accessibility scanning; preserve the current local JWT workflow during development.
+
+---
+
 ## 2026-12-16 — Initial React frontend and API integration
 
 **Type:** User interface and frontend build pipeline
