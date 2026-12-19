@@ -57,7 +57,7 @@ Implemented and CI-verified source workflows:
 CI run #101 passed Maven verify: 23 tests, 0 failures, 0 errors, 0 skipped.
 
 Still not implemented:
-- Automated axe accessibility scanning and real-browser end-to-end workflow tests.
+- Real-browser end-to-end workflow tests against the Spring Boot API and PostgreSQL; manual screen-reader and color-contrast verification.
 - Production Entra/MSAL end-to-end configuration.
 - Approver assignment/routing if required by the MVP.
 - Production audit hardening and operational rehearsal of legacy-schema adoption.
