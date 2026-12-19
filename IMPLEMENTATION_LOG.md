@@ -4,6 +4,40 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Expanded browser coverage for cancellation, rejection, and authorization
+
+**Type:** Real-browser workflow and security verification
+
+### Added
+
+- Added a second Playwright Chromium scenario against the live Spring Boot API and PostgreSQL.
+- Verified requester cancellation of a pending request.
+- Verified approver rejection with a persisted reason.
+- Verified requester views both final statuses and the corresponding CANCELLED/REJECTED audit events.
+- Verified a valid REQUESTER JWT receives HTTP 403 when calling the APPROVER-only pending queue endpoint.
+- Kept the original full happy-path scenario covering submission, approval, fulfillment, and audit history.
+
+### Validation
+
+- Browser E2E CI run #11 passed: 2 Chromium scenarios, 0 failures; both tests completed in 6.2 seconds total.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489400426
+- Verified commit: 6d567ddd3c7c95f75835834b9c0bc1de1f038d86.
+- Frontend CI run #36 passed: 11 unit/component/accessibility tests, strict TypeScript, and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489400416
+- Maven CI run #212 passed.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50489400403
+
+### Remaining
+
+- Add cross-requester ownership-isolation browser coverage; current local in-memory authentication has one REQUESTER account.
+- Manually verify color contrast and screen-reader behavior.
+
+### Resume point
+
+Add a second isolated local requester identity for ownership-boundary tests, without weakening production identity design.
+
+---
+
 ## 2026-12-19 — PostgreSQL-backed Playwright browser workflow
 
 **Type:** End-to-end integration verification
