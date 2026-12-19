@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
-import { authApi, requestApi, setAccessToken } from "./api";
+import { authApi, requestApi } from "./api";
 import type { AccessRequest, CurrentUser } from "./api";
 
 vi.mock("./api", () => ({
