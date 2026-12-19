@@ -4,6 +4,31 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Automated accessibility scans
+
+**Type:** Frontend accessibility verification
+
+### Added
+
+- Added axe-core to the frontend test toolchain.
+- Added WCAG 2.0 A/AA and WCAG 2.1 AA automated scans for the sign-in page and requester dashboard.
+- Automated scans intentionally exclude color-contrast because browser rendering and actual deployed fonts/colors require manual verification; this is not a claim of full accessibility conformance.
+
+### Validation
+
+- Frontend CI run #25 passed: 2 test files, 11 tests (4 API-client, 5 React component, 2 axe scans).
+- Strict TypeScript check passed.
+- Vite 7.1.12 production build passed.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50488583259
+- Verified commit: 9604493a90e15a4b97e4b65e42bc8dc9eba5f389.
+
+### Remaining
+
+- Real-browser end-to-end tests against the actual Spring Boot API and PostgreSQL.
+- Manual contrast and screen-reader verification.
+
+---
+
 ## 2026-12-19 — React component workflows and accessibility baseline
 
 **Type:** Frontend test coverage and accessibility improvements
