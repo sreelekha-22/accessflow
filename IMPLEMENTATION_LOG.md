@@ -4,6 +4,35 @@ Add new entries at the top. Preserve historical entries.
 
 ---
 
+## 2026-12-19 — Responsive browser verification
+
+**Type:** Responsive layout regression testing
+
+### Added
+
+- Added a Playwright browser test for the requester dashboard at 390px phone, 768px tablet, and 1280px desktop widths.
+- Verified the primary request-list heading remains visible at every width.
+- Verified the document has no page-level horizontal overflow at all three breakpoints.
+- Ran the real-browser axe scan after resizing to the desktop viewport.
+
+### Validation
+
+- Browser E2E run #23 passed all 4 Chromium scenarios (0 failures; 9.9 seconds total).
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491414995
+- Verified commit: 0cc919ad163edbeb1d7443c8d2acce6b7e8cbc87.
+- Frontend CI run #43 passed all 11 unit/component/accessibility tests, strict TypeScript, and production build.
+- Workflow: https://github.com/sreelekha-22/accessflow/actions/runs/50491414999
+
+### Remaining
+
+- Manual screen-reader verification.
+
+### Resume point
+
+Perform a manual screen-reader pass; do not claim full accessibility conformance based on automated checks alone.
+
+---
+
 ## 2026-12-19 — Accessibility scans across every role dashboard
 
 **Type:** Full frontend browser accessibility coverage
