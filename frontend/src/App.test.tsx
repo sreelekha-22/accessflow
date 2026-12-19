@@ -111,4 +111,22 @@ describe("AccessFlow role-based application", () => {
     await waitFor(() => expect(requestApi.reject).toHaveBeenCalledWith("request-1", "Please provide a business owner."));
     expect(await screen.findByRole("status")).toHaveTextContent("Request rejected.");
   });
+  it("shows the IT fulfiller queue and records fulfillment", async () => {
+    const actor = await signIn({ username: "it-operator", roles: ["IT_FULFILLER"] });
+    vi.mocked(requestApi.fulfillment).mockResolvedValue([{ ...request, status: "APPROVED" }]);
+
+    expect(await screen.findByRole("heading", { name: "Approved requests awaiting IT" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Finance Portal" })).toBeInTheDocument();
+    await actor.click(screen.getByRole("button", { name: "Mark fulfilled" }));
+
+    await waitFor(() => expect(requestApi.fulfill).toHaveBeenCalledWith("request-1"));
+    expect(await screen.findByRole("status")).toHaveTextContent("Request marked as fulfilled.");
+  });
+
+  it("keeps primary navigation keyboard reachable", async () => {
+    const actor = await signIn({ username: "approver", roles: ["APPROVER"] });
+    await actor.tab();
+    expect(screen.getByRole("button", { name: "Approval queue" })).toHaveFocus();
+  });
+
 });
