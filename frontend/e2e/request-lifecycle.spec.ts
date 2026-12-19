@@ -102,7 +102,7 @@ test("requester cancellation, approver rejection, and role-based API denial", as
 
   // A valid requester token must not access the approver-only queue.
   const requesterToken = await page.evaluate(() => localStorage.getItem("accessflow.accessToken"));
-  expect(requesterToken).toBeTruthy();
+  if (!requesterToken) throw new Error("Requester session token was not stored.");
   const forbiddenQueue = await page.request.get("http://127.0.0.1:8080/api/v1/requests/pending-approval", {
     headers: { Authorization: `Bearer ${requesterToken}` }
   });
