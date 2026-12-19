@@ -27,6 +27,7 @@ accessflow:
       expiration-seconds: 900
   local-users:
     requester-password: ${ACCESSFLOW_REQUESTER_PASSWORD}
+    requester2-password: ${ACCESSFLOW_REQUESTER2_PASSWORD:${ACCESSFLOW_REQUESTER_PASSWORD}}
     approver-password: ${ACCESSFLOW_APPROVER_PASSWORD}
     fulfiller-password: ${ACCESSFLOW_FULFILLER_PASSWORD}
     admin-password: ${ACCESSFLOW_ADMIN_PASSWORD}
