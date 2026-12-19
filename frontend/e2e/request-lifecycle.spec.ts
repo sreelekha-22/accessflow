@@ -87,6 +87,7 @@ test("requester submission → approver decision → IT fulfillment → requeste
   // Approver makes the decision through the protected approver endpoint.
   await signIn(page, "approver", passwords.approver);
   await expect(page.getByRole("heading", { name: "Requests awaiting your decision" })).toBeVisible();
+  await expectNoBrowserAxeViolations(page);
   const approvalRow = page.locator(".request-row").filter({ has: page.getByRole("heading", { name: resource }) });
   await expect(approvalRow).toBeVisible();
   await approvalRow.getByRole("button", { name: "Approve" }).click();
@@ -96,6 +97,7 @@ test("requester submission → approver decision → IT fulfillment → requeste
   // IT fulfiller completes the approved request.
   await signIn(page, "fulfiller", passwords.fulfiller);
   await expect(page.getByRole("heading", { name: "Approved requests awaiting IT" })).toBeVisible();
+  await expectNoBrowserAxeViolations(page);
   const fulfillmentRow = page.locator(".request-row").filter({ has: page.getByRole("heading", { name: resource }) });
   await expect(fulfillmentRow).toBeVisible();
   await fulfillmentRow.getByRole("button", { name: "Mark fulfilled" }).click();
