@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const passwords = {
   requester: process.env.ACCESSFLOW_E2E_REQUESTER_PASSWORD,
+  requester2: process.env.ACCESSFLOW_E2E_REQUESTER2_PASSWORD,
   approver: process.env.ACCESSFLOW_E2E_APPROVER_PASSWORD,
   fulfiller: process.env.ACCESSFLOW_E2E_FULFILLER_PASSWORD
 };
@@ -134,4 +135,46 @@ test("requester cancellation, approver rejection, and role-based API denial", as
   await requesterRejectedRow.getByRole("button", { name: "History" }).click();
   await expect(page.locator(".timeline")).toContainText("REJECTED");
   await expect(page.locator(".timeline")).toContainText(rejectionReason);
+});
+
+
+test("a second requester cannot read, cancel, or inspect another user's request", async ({ page }) => {
+  const resource = `E2E Owner Isolation ${Date.now()}`;
+
+  await signIn(page, "requester", passwords.requester);
+  const createdResponsePromise = page.waitForResponse(response =>
+    response.url().endsWith("/api/v1/requests") && response.request().method() === "POST"
+  );
+  await submitRequest(page, resource);
+  const createdResponse = await createdResponsePromise;
+  expect(createdResponse.status()).toBe(201);
+  const created = await createdResponse.json() as { id: string };
+
+  await signOut(page);
+  await signIn(page, "requester2", passwords.requester2);
+  await expect(page.getByRole("heading", { name: "Your access requests" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: resource })).toHaveCount(0);
+
+  const secondRequesterToken = await page.evaluate(() => localStorage.getItem("accessflow.accessToken"));
+  if (!secondRequesterToken) throw new Error("Second requester session token was not stored.");
+  const headers = { Authorization: `Bearer ${secondRequesterToken}` };
+
+  const detail = await page.request.get(`http://127.0.0.1:8080/api/v1/requests/${created.id}`, { headers });
+  expect(detail.status()).toBe(404);
+
+  const audit = await page.request.get(`http://127.0.0.1:8080/api/v1/requests/${created.id}/audit`, { headers });
+  expect(audit.status()).toBe(404);
+
+  const cancel = await page.request.post(`http://127.0.0.1:8080/api/v1/requests/${created.id}/cancel`, { headers });
+  expect(cancel.status()).toBe(404);
+  await signOut(page);
+
+  await signIn(page, "requester", passwords.requester);
+  const ownerRow = page.locator(".request-row")
+    .filter({ has: page.getByRole("heading", { name: resource }) });
+  await expect(ownerRow).toBeVisible();
+  await expect(ownerRow).toContainText("Pending approval");
+  await ownerRow.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(".notice")).toContainText("Request cancelled.");
+  await expect(ownerRow).toContainText("Cancelled");
 });
